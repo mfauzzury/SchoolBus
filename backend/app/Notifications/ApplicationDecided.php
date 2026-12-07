@@ -13,6 +13,7 @@ class ApplicationDecided extends PlatformNotification
         private readonly string $parent,
         private readonly string $student,
         private readonly ?string $reason = null,
+        private readonly ?string $refundAmount = null,
     ) {}
 
     public function subjectLine(): string
@@ -50,6 +51,11 @@ class ApplicationDecided extends PlatformNotification
         $mail->line(EmailTemplates::line($template, 'intro', $this->values()));
         if ($this->reason) {
             $mail->line('Sebab / Reason: '.self::plain($this->reason));
+        }
+
+        if ($this->refundAmount !== null) {
+            $amount = self::money($this->refundAmount);
+            $mail->line("Deposit {$amount} anda akan dikembalikan oleh pengendali bas. / Your {$amount} deposit will be refunded by the bus operator.");
         }
 
         return $mail

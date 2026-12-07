@@ -1336,6 +1336,10 @@
             "password_reset_code": {
               "name": "Password reset code",
               "when": "When someone asks to reset their password."
+            },
+            "deposit_received": {
+              "name": "Deposit receipt",
+              "when": "When a parent pays the sign-up deposit. The receipt PDF is attached."
             }
           }
         },
@@ -1389,6 +1393,10 @@
           "transit_request_received": {
             "help": "The operator's owner is told when a transit center asks to start or stop a child's bus via the center.",
             "title": "New transit center request"
+          },
+          "deposit_received": {
+            "title": "Deposit receipt",
+            "help": "Parents get a receipt email, with the PDF attached, when they pay the sign-up deposit."
           }
         },
         "searchPlaceholder": "Name or email",
@@ -1809,7 +1817,17 @@
       "firstMonthAmount": "Amount for this month (RM)",
       "monthlyFee": "Monthly fee",
       "tabChildren": "New children",
-      "tabTransit": "Transit"
+      "tabTransit": "Transit",
+      "parentNote": "Parent's note",
+      "deposit": "Deposit",
+      "depositAmount": "Amount",
+      "depositPaidOn": "Paid on",
+      "deposit_unpaid": "Waiting for deposit",
+      "deposit_paid": "Deposit paid",
+      "deposit_refund_due": "Refund due",
+      "deposit_refunded": "Refunded",
+      "depositRefundHint": "This application was rejected. Please return the deposit to the parent (for example by bank transfer), then tap the button below.",
+      "depositMarkRefunded": "I have refunded the deposit"
     },
     "finances": {
       "title": "Finances",
@@ -2018,7 +2036,15 @@
       "billModeAuto": "Automatically",
       "billModeAutoHint": "The system makes every bill on the 1st of the month. You can still look at the Next bills page first.",
       "billModeManual": "I create them myself",
-      "billModeManualHint": "Nothing is made by itself. You check the Next bills page and press Create."
+      "billModeManualHint": "Nothing is made by itself. You check the Next bills page and press Create.",
+      "deposit": "Booking deposit",
+      "depositDescription": "Ask parents to pay a deposit when they apply for a child. It is paid once and is separate from monthly bills.",
+      "depositNotReady": "Online payment is not set up for your company yet. Please contact BasSekolah.my to turn it on first.",
+      "depositEnable": "Ask for a deposit when parents apply",
+      "depositAmount": "Deposit amount",
+      "depositAmountError": "Enter an amount of RM 1 or more.",
+      "depositNote": "Note for parents (optional)",
+      "depositNoteHint": "Parents see this before they pay, and it is printed on the receipt. For example: \"Deposit is not refunded if you withdraw.\""
     },
     "transitRequests": {
       "adminOnly": "Only the owner can approve or reject.",
@@ -2144,7 +2170,13 @@
       "capacity": "Capacity",
       "routeStops": "Route stops",
       "pickupStopLabel": "Pickup stop",
-      "noBusAssigned": "No bus has been assigned to this route yet."
+      "noBusAssigned": "No bus has been assigned to this route yet.",
+      "depositWaiting": "Waiting for your RM {{amount}} deposit",
+      "payDeposit": "Pay deposit",
+      "depositError": "Could not open the payment page. Please try again.",
+      "deposit_paid": "Deposit RM {{amount}} paid",
+      "deposit_refund_due": "Deposit RM {{amount}} will be refunded by the operator",
+      "deposit_refunded": "Deposit RM {{amount}} refunded"
     },
     "child": {
       "back": "Back to dashboard",
@@ -2195,7 +2227,10 @@
         "waitingTitle": "Still waiting for confirmation",
         "waitingDescription": "We haven't received confirmation from the bank yet. If you were charged, your invoice will update within a few minutes — refresh this page to check.",
         "tryAgain": "Try again",
-        "refresh": "Check again"
+        "refresh": "Check again",
+        "depositSuccessTitle": "Deposit received",
+        "depositSuccessDescription": "We received your RM {{amount}} deposit. The operator will now review your application, and we emailed you the receipt.",
+        "depositReceiptName": "Deposit receipt"
       }
     },
     "invoice": {
@@ -2224,7 +2259,13 @@
       "submitting": "Submitting…",
       "applicationSubmittedTitle": "Application submitted",
       "applicationSubmittedBody": "The operator will review your application and set the route and fee. You'll see the status here once it's been reviewed.",
-      "backToDashboard": "Back to dashboard"
+      "backToDashboard": "Back to dashboard",
+      "noteLabel": "Note for the operator (optional)",
+      "notePlaceholder": "Anything the operator should know, e.g. twins, special needs, start date",
+      "depositTitle": "Booking deposit: RM {{amount}}",
+      "depositExplain": "You pay this deposit now to book a place. The operator reviews your application after it is paid.",
+      "submitAndPay": "Submit and pay RM {{amount}}",
+      "depositNotOpenedBody": "Your application is saved, but the payment page could not open. Go to your dashboard and tap \"Pay deposit\" to finish."
     },
     "profile": {
       "title": "Profile",

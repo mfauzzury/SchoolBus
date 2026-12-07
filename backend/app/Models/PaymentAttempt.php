@@ -19,6 +19,7 @@ class PaymentAttempt extends Model
     protected $fillable = [
         'tenant_id',
         'user_id',
+        'student_application_id',
         'billplz_bill_id',
         'bill_url',
         'amount',
@@ -34,6 +35,12 @@ class PaymentAttempt extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** Set when this checkout pays a sign-up deposit instead of invoices. */
+    public function studentApplication(): BelongsTo
+    {
+        return $this->belongsTo(StudentApplication::class);
     }
 
     public function invoices(): BelongsToMany

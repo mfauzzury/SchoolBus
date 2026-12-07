@@ -6,11 +6,13 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useIsOperatorAdmin } from '@/hooks/useAuth'
 import { useBillingConfig, useUpdateBillingConfig } from '@/hooks/useBillingConfig'
+import { useDepositSettings, useUpdateDepositSettings } from '@/hooks/useDepositSettings'
 import { useDiscountConfig, useUpdateDiscountConfig } from '@/hooks/useDiscountConfig'
 import type { DiscountConfig } from '@/api/discountConfig'
 
@@ -245,6 +247,116 @@ function BillingConfigCard() {
 }
 
 /**
+ * The optional booking deposit a parent pays when applying for a child. One
+ * amount for the whole company; a parent's later bills are not affected by it.
+ */
+function DepositCard() {
+  const { t } = useTranslation()
+  const isAdmin = useIsOperatorAdmin()
+  const { data: settings, isLoading } = useDepositSettings()
+  const update = useUpdateDepositSettings()
+  const [enabled, setEnabled] = useState(false)
+  const [amount, setAmount] = useState('')
+  const [note, setNote] = useState('')
+
+  useEffect(() => {
+    if (settings) {
+      setEnabled(settings.deposit_enabled)
+      setAmount(settings.deposit_amount ? String(Number(settings.deposit_amount)) : '')
+      setNote(settings.deposit_note ?? '')
+    }
+  }, [settings])
+
+  const amountValid = Number(amount) >= 1
+  const valid = !enabled || amountValid
+  const ready = settings?.online_payment_ready ?? false
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    if (!valid) return
+    update.mutate({
+      deposit_enabled: enabled,
+      deposit_amount: amount === '' ? null : Number(amount),
+      deposit_note: note.trim() || null,
+    })
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">{t('operator.settings.deposit')}</CardTitle>
+        <p className="text-sm text-muted-foreground">{t('operator.settings.depositDescription')}</p>
+      </CardHeader>
+      <CardContent>
+        {isLoading ? (
+          <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
+        ) : (
+          <form className="flex flex-col gap-4" onSubmit={onSubmit}>
+            {!ready && (
+              <p className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
+                {t('operator.settings.depositNotReady')}
+              </p>
+            )}
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <Checkbox
+                checked={enabled}
+                onCheckedChange={(checked) => setEnabled(checked === true)}
+                disabled={!isAdmin || (!ready && !enabled)}
+              />
+              {t('operator.settings.depositEnable')}
+            </label>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="deposit_amount">{t('operator.settings.depositAmount')}</Label>
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">RM</span>
+                <Input
+                  id="deposit_amount"
+                  type="number"
+                  min="1"
+                  step="0.01"
+                  className="max-w-32"
+                  disabled={!isAdmin}
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+              </div>
+              {enabled && !amountValid && (
+                <p className="text-sm text-destructive">{t('operator.settings.depositAmountError')}</p>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="deposit_note">{t('operator.settings.depositNote')}</Label>
+              <Textarea
+                id="deposit_note"
+                rows={3}
+                maxLength={1000}
+                disabled={!isAdmin}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">{t('operator.settings.depositNoteHint')}</p>
+            </div>
+
+            {update.isError && (
+              <p className="text-sm text-destructive">{t('operator.settings.saveError')}</p>
+            )}
+            {update.isSuccess && <p className="text-sm text-muted-foreground">{t('common.saved')}</p>}
+
+            {isAdmin && (
+              <Button type="submit" disabled={!valid || update.isPending}>
+                {update.isPending ? t('common.saving') : t('operator.settings.saveChanges')}
+              </Button>
+            )}
+          </form>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+/**
  * Everything that decides how families are billed, on one tab: when bills are
  * due and which months are billed, and the sibling discount. (What each route
  * costs is set on the Routes tab.)
@@ -254,6 +366,7 @@ export function BillingSettings() {
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
       <BillingConfigCard />
       <DiscountConfigCard />
+      <DepositCard />
     </div>
   )
 }

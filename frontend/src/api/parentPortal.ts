@@ -115,13 +115,21 @@ export interface MyStudentApplication {
   status: 'pending' | 'approved' | 'rejected'
   rejection_reason: string | null
   created_at: string
+  parent_note: string | null
+  /** null = no deposit was asked for. */
+  deposit_status: DepositStatus | null
+  deposit_amount: string | null
+  deposit_receipt_number: string | null
 }
+
+export type DepositStatus = 'unpaid' | 'paid' | 'refund_due' | 'refunded'
 
 export interface ApplyInput {
   full_name: string
   date_of_birth: string
   school_name: string
   package_type: 'one_way' | 'return'
+  parent_note?: string
 }
 
 export async function listParentRoutes(): Promise<ParentRoute[]> {
@@ -186,6 +194,9 @@ export interface PaymentAttempt {
   bill_url: string | null
   /** One per invoice paid; empty until the attempt is paid. */
   receipts: PaymentReceipt[]
+  /** Set when this checkout was a sign-up deposit rather than bills. */
+  application_id: number | null
+  deposit_receipt_number: string | null
 }
 
 export interface PaymentReceipt {
@@ -195,9 +206,30 @@ export interface PaymentReceipt {
   student_name: string
 }
 
-export async function getPaymentConfig(): Promise<{ enabled: boolean }> {
-  const { data } = await apiClient.get<{ enabled: boolean }>('/api/parent/payments/config')
+export interface PaymentConfig {
+  enabled: boolean
+  /** The operator asks for a deposit when a child is applied for. */
+  deposit_required: boolean
+  deposit_amount: string | null
+  deposit_note: string | null
+}
+
+export async function getPaymentConfig(): Promise<PaymentConfig> {
+  const { data } = await apiClient.get<PaymentConfig>('/api/parent/payments/config')
   return data
+}
+
+/** Opens the Billplz page for an application's deposit. */
+export async function startDepositPayment(applicationId: number): Promise<{ id: number; url: string }> {
+  const { data } = await apiClient.post<{ id: number; url: string }>(
+    `/api/parent/student-applications/${applicationId}/deposit`,
+  )
+  return data
+}
+
+/** The receipt for a deposit the parent paid. */
+export function depositReceiptUrl(applicationId: number): string {
+  return `${apiBaseUrl}/api/parent/student-applications/${applicationId}/deposit-receipt`
 }
 
 export async function startPayment(invoiceIds: number[]): Promise<{ id: number; url: string }> {

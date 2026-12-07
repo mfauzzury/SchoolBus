@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Notifications\ApplicationDecided;
 use App\Notifications\ApplicationReceived;
 use App\Notifications\BillsIssued;
+use App\Notifications\DepositReceived;
 use App\Notifications\NotificationType;
 use App\Notifications\OperatorSignedUp;
 use App\Notifications\PaymentReceived;
@@ -157,6 +158,36 @@ class Notifier
         });
     }
 
+    /** The sign-up deposit was paid: the parent gets the receipt (PDF attached). */
+    public function depositReceived(StudentApplication $application): void
+    {
+        $this->guard(function () use ($application) {
+            $application->loadMissing(['parentProfile.user', 'busOperator']);
+            $parent = $application->parentProfile;
+
+            if (! $parent || ! $application->deposit_paid_at) {
+                return;
+            }
+
+            $this->send(
+                NotificationType::DEPOSIT_RECEIVED,
+                $this->parentEmail($parent),
+                $parent->full_name,
+                new DepositReceived(
+                    $application->busOperator->company_name,
+                    $parent->full_name,
+                    $application->full_name,
+                    (string) $application->deposit_amount,
+                    $application->deposit_paid_at->copy()->setTimezone(config('app.billing_timezone'))->toDateString(),
+                    $application->id,
+                ),
+                $application->deposit_receipt_number.': '.$application->full_name,
+                $application->tenant_id,
+                "deposit_received:{$application->id}",
+            );
+        });
+    }
+
     public function applicationDecided(StudentApplication $application, bool $approved): void
     {
         $this->guard(function () use ($application, $approved) {
@@ -177,6 +208,8 @@ class Notifier
                     $parent->full_name,
                     $application->full_name,
                     $approved ? null : $application->rejection_reason,
+                    // A rejected application with a paid deposit: tell them it will be returned.
+                    ! $approved && $application->deposit_status === 'refund_due' ? (string) $application->deposit_amount : null,
                 ),
                 ($approved ? 'Approved: ' : 'Rejected: ').$application->full_name,
                 $application->tenant_id,

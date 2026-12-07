@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\PaymentAttempt;
+use App\Models\StudentApplication;
 use App\Services\BillplzService;
 use App\Services\PaymentAttemptSettler;
 use Illuminate\Http\JsonResponse;
@@ -25,7 +26,68 @@ class PaymentController extends Controller
      */
     public function config(Request $request)
     {
-        return ['enabled' => $request->user()->busOperator->hasBillplz()];
+        $operator = $request->user()->busOperator;
+
+        return [
+            'enabled' => $operator->hasBillplz(),
+            // What the apply screen needs to ask for the sign-up deposit.
+            'deposit_required' => $operator->requiresDeposit(),
+            'deposit_amount' => $operator->requiresDeposit() ? $operator->deposit_amount : null,
+            'deposit_note' => $operator->requiresDeposit() ? $operator->deposit_note : null,
+        ];
+    }
+
+    /**
+     * Pay the sign-up deposit for one of the parent's own applications. The amount is
+     * the one fixed when they applied; the client never supplies it.
+     */
+    public function deposit(Request $request, StudentApplication $studentApplication): JsonResponse
+    {
+        $user = $request->user();
+        $operator = $user->busOperator;
+
+        abort_unless($studentApplication->parent_id === $user->parentProfile->id, 404);
+        abort_unless($studentApplication->depositIsUnpaid() && $studentApplication->status === 'pending', 422, 'There is no deposit to pay for this application.');
+        abort_unless($operator->hasBillplz(), 422, 'Online payments are not available for this operator.');
+
+        // Tapping "pay" twice (or coming back later) reuses the open bill rather than opening a second one.
+        $open = PaymentAttempt::where('student_application_id', $studentApplication->id)
+            ->where('status', PaymentAttemptStatus::Pending)
+            ->whereNotNull('bill_url')
+            ->latest('id')
+            ->first();
+
+        if ($open) {
+            return response()->json(['id' => $open->id, 'url' => $open->bill_url]);
+        }
+
+        $attempt = PaymentAttempt::create([
+            'tenant_id' => $user->tenant_id,
+            'user_id' => $user->id,
+            'student_application_id' => $studentApplication->id,
+            'amount' => $studentApplication->deposit_amount,
+        ]);
+
+        try {
+            $bill = (new BillplzService($operator))->createBill(
+                amountInCents: $attempt->amountInCents(),
+                name: $user->parentProfile->full_name,
+                email: $user->email,
+                description: "Booking deposit - {$operator->company_name}",
+                callbackUrl: $this->callbackUrl(),
+                redirectUrl: rtrim(config('services.billplz.frontend_url'), '/')."/parent/enroll/return/{$attempt->id}",
+                reference: (string) $attempt->id,
+            );
+        } catch (Throwable $e) {
+            Log::error('Billplz deposit bill creation failed', ['attempt' => $attempt->id, 'error' => $e->getMessage()]);
+            $attempt->delete();
+
+            return response()->json(['message' => 'The payment provider is unavailable. Please try again shortly.'], 502);
+        }
+
+        $attempt->update(['billplz_bill_id' => $bill['id'], 'bill_url' => $bill['url']]);
+
+        return response()->json(['id' => $attempt->id, 'url' => $bill['url']], 201);
     }
 
     /**
@@ -164,6 +226,11 @@ class PaymentController extends Controller
             'bill_url' => $attempt->status === PaymentAttemptStatus::Pending ? $attempt->bill_url : null,
             // One receipt per invoice paid, so the success page can offer them straight away.
             'receipts' => $this->receipts($attempt),
+            // Set when this checkout was a sign-up deposit, so the return page can say so and link the receipt.
+            'application_id' => $attempt->student_application_id,
+            'deposit_receipt_number' => $attempt->student_application_id && $attempt->status === PaymentAttemptStatus::Paid
+                ? $attempt->studentApplication?->deposit_receipt_number
+                : null,
         ];
     }
 

@@ -7,6 +7,7 @@ use App\Models\EmailTemplate;
 use App\Models\User;
 use App\Notifications\ApplicationDecided;
 use App\Notifications\BillsIssued;
+use App\Notifications\DepositReceived;
 use App\Notifications\PaymentReceived;
 use App\Notifications\PaymentReminder;
 use Throwable;
@@ -59,6 +60,16 @@ class EmailTemplates
                     'intro' => 'Terima kasih. {total} telah diterima oleh {operator} pada {date}.',
                     'button' => 'Lihat resit / View receipt',
                     'outro' => 'Thank you. {total} was received by {operator} on {date}.',
+                ],
+            ],
+            'deposit_received' => [
+                'notification_type' => 'deposit_received',
+                'placeholders' => ['operator', 'parent', 'student', 'amount', 'date'],
+                'blocks' => [
+                    'subject' => 'Resit deposit / Deposit receipt - {operator}',
+                    'intro' => 'Terima kasih. Deposit {amount} untuk {student} telah diterima oleh {operator} pada {date}. Resit dilampirkan.',
+                    'button' => 'Lihat permohonan / View application',
+                    'outro' => 'Thank you. The {amount} deposit for {student} was received by {operator} on {date}. Your receipt is attached. {operator} will review the application next.',
                 ],
             ],
             'reminder_due_soon' => [
@@ -236,6 +247,7 @@ class EmailTemplates
             $notification = match ($template) {
                 'bill_issued' => new BillsIssued($s['operator'], $s['parent'], $s['lines']),
                 'payment_received' => new PaymentReceived($s['operator'], $s['parent'], $s['lines'], now()->toDateString()),
+                'deposit_received' => DepositReceived::sample($s['operator'], $s['parent'], $s['student']),
                 'reminder_due_soon' => new PaymentReminder(PaymentReminder::DUE_SOON, $s['operator'], $s['parent'], $s['lines']),
                 'reminder_overdue' => new PaymentReminder(PaymentReminder::OVERDUE, $s['operator'], $s['parent'], $s['lines']),
                 'application_approved' => new ApplicationDecided(true, $s['operator'], $s['parent'], $s['student']),

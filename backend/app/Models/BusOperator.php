@@ -34,6 +34,9 @@ class BusOperator extends Model
         'plan_id',
         'discount_config',
         'billing_config',
+        'deposit_enabled',
+        'deposit_amount',
+        'deposit_note',
     ];
 
     /**
@@ -54,6 +57,8 @@ class BusOperator extends Model
         'billplz_secret_key' => 'encrypted',
         'billplz_x_signature_key' => 'encrypted',
         'billplz_sandbox' => 'boolean',
+        'deposit_enabled' => 'boolean',
+        'deposit_amount' => 'decimal:2',
         'suspended_at' => 'datetime',
     ];
 
@@ -100,6 +105,14 @@ class BusOperator extends Model
         return filled($this->billplz_secret_key)
             && filled($this->billplz_x_signature_key)
             && filled($this->billplz_collection_id);
+    }
+
+    /** A deposit is only asked for when it is switched on, has an amount, and the parent can actually pay online. */
+    public function requiresDeposit(): bool
+    {
+        return $this->deposit_enabled
+            && (float) $this->deposit_amount > 0
+            && $this->hasBillplz();
     }
 
     protected function billplzEnabled(): Attribute

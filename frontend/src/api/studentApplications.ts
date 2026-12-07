@@ -1,4 +1,5 @@
-import { apiClient } from './client'
+import { apiBaseUrl, apiClient } from './client'
+import type { DepositStatus } from './parentPortal'
 
 export interface OperatorStudentApplication {
   id: number
@@ -14,6 +15,14 @@ export interface OperatorStudentApplication {
   created_at: string
   parent_profile: { id: number; full_name: string; phone: string; email: string } | null
   route: { id: number; name: string } | null
+  /** What the parent typed when applying. */
+  parent_note: string | null
+  /** null = no deposit was asked for. */
+  deposit_status: DepositStatus | null
+  deposit_amount: string | null
+  deposit_paid_at: string | null
+  deposit_reference: string | null
+  deposit_receipt_number: string | null
 }
 
 export interface ApplicationFilters {
@@ -70,4 +79,16 @@ export async function rejectStudentApplication(
     input,
   )
   return data
+}
+
+/** The operator has handed the deposit back to the parent (done outside the app). */
+export async function markDepositRefunded(id: number): Promise<OperatorStudentApplication> {
+  const { data } = await apiClient.post<OperatorStudentApplication>(
+    `/api/operator/student-applications/${id}/deposit-refunded`,
+  )
+  return data
+}
+
+export function depositReceiptUrl(id: number): string {
+  return `${apiBaseUrl}/api/operator/student-applications/${id}/deposit-receipt`
 }

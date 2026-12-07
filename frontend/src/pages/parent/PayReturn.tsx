@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useConfirmPayment, usePaymentAttempt } from '@/hooks/useParentPortal'
-import { receiptUrl } from '@/api/parentPortal'
+import { depositReceiptUrl, receiptUrl } from '@/api/parentPortal'
 import { cn, formatMoney } from '@/lib/utils'
 
 // How long to wait for the Billplz callback before telling the parent we're
@@ -16,6 +16,7 @@ export function PayReturn() {
   const { t } = useTranslation()
   const { attemptId } = useParams<{ attemptId: string }>()
   const [search] = useSearchParams()
+  const { pathname } = useLocation()
   const id = Number(attemptId)
 
   // Billplz appends billplz[id], billplz[paid], billplz[paid_at], billplz[x_signature].
@@ -60,16 +61,40 @@ export function PayReturn() {
   const current = confirm.data?.status === 'paid' ? confirm.data : (attempt ?? confirm.data)
   const paid = current?.status === 'paid'
   const retryUrl = current?.bill_url ?? null
+  // The same page serves a sign-up deposit (route /parent/enroll/return/:attemptId).
+  const depositApplicationId = current?.application_id ?? null
+  const isDeposit = depositApplicationId !== null || pathname.startsWith('/parent/enroll/')
+  const backTo = isDeposit ? '/parent/dashboard' : '/parent/invoices'
 
   if (paid) {
     return (
       <Card className="mx-auto max-w-md">
         <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
           <CheckCircle2 className="size-12 text-primary" />
-          <p className="text-lg font-medium">{t('parent.pay.return.successTitle')}</p>
-          <p className="text-sm text-muted-foreground">
-            {t('parent.pay.return.successDescription', { amount: formatMoney(current!.amount) })}
+          <p className="text-lg font-medium">
+            {isDeposit ? t('parent.pay.return.depositSuccessTitle') : t('parent.pay.return.successTitle')}
           </p>
+          <p className="text-sm text-muted-foreground">
+            {isDeposit
+              ? t('parent.pay.return.depositSuccessDescription', { amount: formatMoney(current!.amount) })
+              : t('parent.pay.return.successDescription', { amount: formatMoney(current!.amount) })}
+          </p>
+          {depositApplicationId !== null && current!.deposit_receipt_number && (
+            <div className="mt-2 flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left text-sm">
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate font-medium">{t('parent.pay.return.depositReceiptName')}</span>
+                <span className="text-xs text-muted-foreground">
+                  {current!.deposit_receipt_number} · RM {formatMoney(current!.amount)}
+                </span>
+              </div>
+              <a
+                href={depositReceiptUrl(depositApplicationId)}
+                className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')}
+              >
+                {t('common.downloadReceipt')}
+              </a>
+            </div>
+          )}
           {current!.receipts.length > 0 && (
             <div className="mt-2 flex w-full flex-col gap-2">
               {current!.receipts.map((receipt) => (
@@ -93,7 +118,7 @@ export function PayReturn() {
               ))}
             </div>
           )}
-          <Link to="/parent/invoices" className={buttonVariants({ className: 'mt-2' })}>
+          <Link to={backTo} className={buttonVariants({ className: 'mt-2' })}>
             {t('parent.pay.backToDashboard')}
           </Link>
         </CardContent>
@@ -114,7 +139,7 @@ export function PayReturn() {
                 {t('parent.pay.return.tryAgain')}
               </a>
             )}
-            <Link to="/parent/invoices" className={cn(buttonVariants({ variant: 'outline' }))}>
+            <Link to={backTo} className={cn(buttonVariants({ variant: 'outline' }))}>
               {t('parent.pay.backToDashboard')}
             </Link>
           </div>
@@ -138,7 +163,7 @@ export function PayReturn() {
             >
               {t('parent.pay.return.refresh')}
             </button>
-            <Link to="/parent/invoices" className={cn(buttonVariants({ variant: 'outline' }))}>
+            <Link to={backTo} className={cn(buttonVariants({ variant: 'outline' }))}>
               {t('parent.pay.backToDashboard')}
             </Link>
           </div>

@@ -1333,6 +1333,10 @@
             "password_reset_code": {
               "name": "Kod tetapan semula kata laluan",
               "when": "Apabila seseorang meminta tetapan semula kata laluan."
+            },
+            "deposit_received": {
+              "name": "Resit deposit",
+              "when": "Apabila ibu bapa membayar deposit pendaftaran. Resit PDF dilampirkan."
             }
           }
         },
@@ -1386,6 +1390,10 @@
           "transit_request_received": {
             "help": "Pemilik pengendali dimaklumkan apabila pusat transit memohon untuk mula atau berhenti menghantar kanak-kanak melalui pusat.",
             "title": "Permohonan pusat transit baharu"
+          },
+          "deposit_received": {
+            "title": "Resit deposit",
+            "help": "Ibu bapa menerima e-mel resit, dengan PDF dilampirkan, apabila mereka membayar deposit pendaftaran."
           }
         },
         "searchPlaceholder": "Nama atau e-mel",
@@ -1806,7 +1814,17 @@
       "firstMonthAmount": "Jumlah untuk bulan ini (RM)",
       "monthlyFee": "Yuran bulanan",
       "tabChildren": "Anak baharu",
-      "tabTransit": "Transit"
+      "tabTransit": "Transit",
+      "parentNote": "Nota ibu bapa",
+      "deposit": "Deposit",
+      "depositAmount": "Jumlah",
+      "depositPaidOn": "Dibayar pada",
+      "deposit_unpaid": "Menunggu deposit",
+      "deposit_paid": "Deposit dibayar",
+      "deposit_refund_due": "Perlu dipulangkan",
+      "deposit_refunded": "Telah dipulangkan",
+      "depositRefundHint": "Permohonan ini telah ditolak. Sila pulangkan deposit kepada ibu bapa (contohnya melalui pindahan bank), kemudian tekan butang di bawah.",
+      "depositMarkRefunded": "Saya telah memulangkan deposit"
     },
     "finances": {
       "title": "Kewangan",
@@ -2013,7 +2031,15 @@
       "billModeAuto": "Secara automatik",
       "billModeAutoHint": "Sistem membuat setiap bil pada 1hb setiap bulan. Anda masih boleh melihat halaman Bil seterusnya dahulu.",
       "billModeManual": "Saya cipta sendiri",
-      "billModeManualHint": "Tiada bil dibuat sendiri. Anda semak halaman Bil seterusnya dan tekan Cipta."
+      "billModeManualHint": "Tiada bil dibuat sendiri. Anda semak halaman Bil seterusnya dan tekan Cipta.",
+      "deposit": "Deposit tempahan",
+      "depositDescription": "Minta ibu bapa membayar deposit apabila memohon untuk anak. Dibayar sekali sahaja dan berasingan daripada bil bulanan.",
+      "depositNotReady": "Bayaran dalam talian belum disediakan untuk syarikat anda. Sila hubungi BasSekolah.my untuk mengaktifkannya dahulu.",
+      "depositEnable": "Minta deposit apabila ibu bapa memohon",
+      "depositAmount": "Jumlah deposit",
+      "depositAmountError": "Masukkan jumlah RM 1 atau lebih.",
+      "depositNote": "Nota untuk ibu bapa (pilihan)",
+      "depositNoteHint": "Ibu bapa melihat nota ini sebelum membayar, dan ia dicetak pada resit. Contoh: \"Deposit tidak dikembalikan jika anda menarik diri.\""
     },
     "transitRequests": {
       "adminOnly": "Hanya pemilik boleh meluluskan atau menolak.",
@@ -2139,7 +2165,13 @@
       "capacity": "Kapasiti",
       "routeStops": "Perhentian laluan",
       "pickupStopLabel": "Perhentian jemputan",
-      "noBusAssigned": "Belum ada bas ditetapkan untuk laluan ini."
+      "noBusAssigned": "Belum ada bas ditetapkan untuk laluan ini.",
+      "depositWaiting": "Menunggu deposit RM {{amount}} anda",
+      "payDeposit": "Bayar deposit",
+      "depositError": "Halaman bayaran tidak dapat dibuka. Sila cuba lagi.",
+      "deposit_paid": "Deposit RM {{amount}} telah dibayar",
+      "deposit_refund_due": "Deposit RM {{amount}} akan dikembalikan oleh pengendali",
+      "deposit_refunded": "Deposit RM {{amount}} telah dikembalikan"
     },
     "child": {
       "back": "Kembali ke papan pemuka",
@@ -2190,7 +2222,10 @@
         "waitingTitle": "Masih menunggu pengesahan",
         "waitingDescription": "Kami belum menerima pengesahan daripada bank. Jika anda telah dicaj, bil anda akan dikemas kini dalam beberapa minit — muat semula halaman ini untuk menyemak.",
         "tryAgain": "Cuba lagi",
-        "refresh": "Semak semula"
+        "refresh": "Semak semula",
+        "depositSuccessTitle": "Deposit diterima",
+        "depositSuccessDescription": "Kami telah menerima deposit RM {{amount}} anda. Pengendali akan menyemak permohonan anda, dan resit telah dihantar ke e-mel anda.",
+        "depositReceiptName": "Resit deposit"
       }
     },
     "invoice": {
@@ -2219,7 +2254,13 @@
       "submitting": "Menghantar…",
       "applicationSubmittedTitle": "Permohonan dihantar",
       "applicationSubmittedBody": "Pengendali akan menyemak permohonan anda dan menetapkan laluan serta yuran. Anda akan lihat statusnya di sini selepas disemak.",
-      "backToDashboard": "Kembali ke papan pemuka"
+      "backToDashboard": "Kembali ke papan pemuka",
+      "noteLabel": "Nota untuk pengendali (pilihan)",
+      "notePlaceholder": "Apa-apa yang pengendali perlu tahu, cth. kembar, keperluan khas, tarikh mula",
+      "depositTitle": "Deposit tempahan: RM {{amount}}",
+      "depositExplain": "Anda membayar deposit ini sekarang untuk menempah tempat. Pengendali menyemak permohonan anda selepas bayaran dibuat.",
+      "submitAndPay": "Hantar dan bayar RM {{amount}}",
+      "depositNotOpenedBody": "Permohonan anda telah disimpan, tetapi halaman bayaran tidak dapat dibuka. Pergi ke papan pemuka dan tekan \"Bayar deposit\" untuk selesaikan."
     },
     "profile": {
       "title": "Profil",

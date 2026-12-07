@@ -688,6 +688,7 @@ export async function removeIntegration(provider: 'brevo' | 'whatsapp'): Promise
 export type NotificationTypeKey =
   | 'bill_issued'
   | 'payment_received'
+  | 'deposit_received'
   | 'reminder_due_soon'
   | 'reminder_overdue'
   | 'application_decided'

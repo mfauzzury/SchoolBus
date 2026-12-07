@@ -8,6 +8,7 @@ import {
   listMyStudentApplications,
   listMyStudents,
   listParentRoutes,
+  startDepositPayment,
   startPayment,
   submitStudentApplication,
   updateParentPassword,
@@ -61,6 +62,10 @@ export function usePaymentConfig() {
   return useQuery({ queryKey: ['payment-config'], queryFn: getPaymentConfig })
 }
 
+export function useStartDepositPayment() {
+  return useMutation({ mutationFn: (applicationId: number) => startDepositPayment(applicationId) })
+}
+
 export function useStartPayment() {
   return useMutation({ mutationFn: (invoiceIds: number[]) => startPayment(invoiceIds) })
 }
@@ -79,6 +84,7 @@ export function usePaymentAttempt(id: number, enabled: boolean) {
       if (attempt.status === 'paid') {
         queryClient.invalidateQueries({ queryKey: ['my-invoices'] })
         queryClient.invalidateQueries({ queryKey: ['my-students'] })
+        queryClient.invalidateQueries({ queryKey: ['my-student-applications'] })
       }
       return attempt
     },
@@ -97,6 +103,7 @@ export function useConfirmPayment() {
       if (attempt.status === 'paid') {
         queryClient.invalidateQueries({ queryKey: ['my-invoices'] })
         queryClient.invalidateQueries({ queryKey: ['my-students'] })
+        queryClient.invalidateQueries({ queryKey: ['my-student-applications'] })
       }
     },
   })

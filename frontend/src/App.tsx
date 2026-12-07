@@ -147,6 +147,7 @@ function App() {
             <Route path="/parent/children/:id" element={<ChildProfile />} />
             <Route path="/parent/invoices/pay" element={<PayInvoices />} />
             <Route path="/parent/invoices/pay/return/:attemptId" element={<PayReturn />} />
+            <Route path="/parent/enroll/return/:attemptId" element={<PayReturn />} />
           </Route>
         </Route>
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Operator;
 
+use App\Http\Controllers\Concerns\GeneratesReceipts;
 use App\Http\Controllers\Controller;
 use App\Models\Route;
 use App\Models\RouteStop;
@@ -16,6 +17,8 @@ use Illuminate\Validation\ValidationException;
 
 class StudentApplicationController extends Controller
 {
+    use GeneratesReceipts;
+
     public function __construct(private readonly InvoiceGenerator $invoiceGenerator)
     {
     }
@@ -26,6 +29,9 @@ class StudentApplicationController extends Controller
             'parentProfile:id,full_name,phone,email',
             'route:id,name',
         ]);
+
+        // An application still waiting for its deposit isn't the operator's to act on yet.
+        $query->where(fn ($q) => $q->whereNull('deposit_status')->orWhere('deposit_status', '!=', 'unpaid'));
 
         if ($request->filled('status')) {
             $query->where('status', $request->string('status'));
@@ -47,6 +53,10 @@ class StudentApplicationController extends Controller
     {
         if ($studentApplication->status !== 'pending') {
             abort(422, 'This application has already been reviewed.');
+        }
+
+        if ($studentApplication->depositIsUnpaid()) {
+            abort(422, 'The parent has not paid the deposit yet.');
         }
 
         $tenantId = $request->user()->tenant_id;
@@ -141,6 +151,9 @@ class StudentApplicationController extends Controller
 
         $studentApplication->update([
             'status' => 'rejected',
+            // A deposit that was paid now has to go back to the parent. The operator does that
+            // outside the app and ticks it off with markDepositRefunded().
+            'deposit_status' => $studentApplication->deposit_status === 'paid' ? 'refund_due' : $studentApplication->deposit_status,
             'rejection_reason' => $data['rejection_reason'],
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
@@ -149,5 +162,22 @@ class StudentApplicationController extends Controller
         app(Notifier::class)->applicationDecided($studentApplication->fresh(), false);
 
         return $studentApplication;
+    }
+
+    /** The operator has returned the deposit to the parent (outside the app). */
+    public function markDepositRefunded(StudentApplication $studentApplication)
+    {
+        if ($studentApplication->deposit_status !== 'refund_due') {
+            abort(422, 'There is no deposit waiting to be refunded for this application.');
+        }
+
+        $studentApplication->update(['deposit_status' => 'refunded']);
+
+        return $studentApplication;
+    }
+
+    public function depositReceipt(StudentApplication $studentApplication)
+    {
+        return $this->depositReceiptResponse($studentApplication);
     }
 }

@@ -31,6 +31,7 @@ const ALL = 'all'
 const TYPES: NotificationTypeKey[] = [
   'bill_issued',
   'payment_received',
+  'deposit_received',
   'reminder_due_soon',
   'reminder_overdue',
   'application_decided',

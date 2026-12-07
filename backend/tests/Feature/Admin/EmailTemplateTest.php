@@ -39,7 +39,7 @@ class EmailTemplateTest extends TestCase
         $templates = collect($this->actingAs($owner)->getJson('/api/admin/notifications/templates')->assertOk()->json())->keyBy('template');
 
         $this->assertSame(
-            ['bill_issued', 'payment_received', 'reminder_due_soon', 'reminder_overdue', 'application_approved', 'application_rejected', 'signup_code', 'password_reset_code'],
+            ['bill_issued', 'payment_received', 'deposit_received', 'reminder_due_soon', 'reminder_overdue', 'application_approved', 'application_rejected', 'signup_code', 'password_reset_code'],
             $templates->keys()->all(),
         );
         $this->assertTrue($templates['bill_issued']['editable']);

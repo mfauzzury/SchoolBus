@@ -29,10 +29,15 @@ import {
 import { Pagination } from '@/components/ui/pagination'
 import { useMe } from '@/hooks/useAuth'
 import { usePagination } from '@/hooks/usePagination'
-import { useMyInvoices, useMyStudentApplications, useMyStudents } from '@/hooks/useParentPortal'
+import {
+  useMyInvoices,
+  useMyStudentApplications,
+  useMyStudents,
+  useStartDepositPayment,
+} from '@/hooks/useParentPortal'
 import { useParentTrips } from '@/hooks/useTracking'
 import { calculateGrade, cn, formatMoney, invoiceBalance, isInvoiceOverdue } from '@/lib/utils'
-import type { Student } from '@/api/parentPortal'
+import { depositReceiptUrl, type MyStudentApplication, type Student } from '@/api/parentPortal'
 import { FEATURES } from '@/lib/features'
 
 const enrollmentStatusVariant: Record<'active' | 'suspended' | 'withdrawn', 'success' | 'outline' | 'destructive'> = {
@@ -44,6 +49,51 @@ const enrollmentStatusVariant: Record<'active' | 'suspended' | 'withdrawn', 'suc
 const applicationStatusVariant: Record<'pending' | 'rejected', 'info' | 'destructive'> = {
   pending: 'info',
   rejected: 'destructive',
+}
+
+/** The deposit line under an application's status: pay it, or see what happened to it. */
+function ApplicationDeposit({ application }: { application: MyStudentApplication }) {
+  const { t } = useTranslation()
+  const startDeposit = useStartDepositPayment()
+
+  if (!application.deposit_status) return null
+  const amount = formatMoney(application.deposit_amount ?? 0)
+
+  if (application.deposit_status === 'unpaid') {
+    return (
+      <div className="flex flex-col items-start gap-1">
+        <span className="text-sm text-muted-foreground">
+          {t('parent.dashboard.depositWaiting', { amount })}
+        </span>
+        <Button
+          size="sm"
+          disabled={startDeposit.isPending}
+          onClick={() =>
+            startDeposit.mutate(application.id, { onSuccess: ({ url }) => window.location.assign(url) })
+          }
+        >
+          {t('parent.dashboard.payDeposit')}
+        </Button>
+        {startDeposit.isError && (
+          <span className="text-sm text-destructive">{t('parent.dashboard.depositError')}</span>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-1 text-sm text-muted-foreground">
+      <span>{t(`parent.dashboard.deposit_${application.deposit_status}`, { amount })}</span>
+      {application.deposit_receipt_number && (
+        <a
+          href={depositReceiptUrl(application.id)}
+          className="underline underline-offset-2 hover:text-primary"
+        >
+          {t('common.downloadReceipt')} ({application.deposit_receipt_number})
+        </a>
+      )}
+    </div>
+  )
 }
 
 export function ParentDashboard() {
@@ -341,6 +391,7 @@ export function ParentDashboard() {
                             {application.rejection_reason}
                           </span>
                         )}
+                        <ApplicationDeposit application={application} />
                       </div>
                     </TableCell>
                   </TableRow>

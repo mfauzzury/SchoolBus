@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -16,13 +16,15 @@ import {
 } from '@/components/ui/select'
 import {
   useApproveStudentApplication,
+  useMarkDepositRefunded,
   useRejectStudentApplication,
   useStudentApplication,
 } from '@/hooks/useStudentApplications'
+import { useIsOperatorAdmin } from '@/hooks/useAuth'
 import { useRoutes } from '@/hooks/useRoutes'
-import { formatMoney } from '@/lib/utils'
+import { cn, formatMoney } from '@/lib/utils'
 import { routeFeeFor } from '@/lib/billing'
-import type { OperatorStudentApplication } from '@/api/studentApplications'
+import { depositReceiptUrl, type OperatorStudentApplication } from '@/api/studentApplications'
 
 const NO_STOP = 'none'
 
@@ -46,6 +48,8 @@ export function ApplicationReview() {
   const { data: routes } = useRoutes()
   const approve = useApproveStudentApplication(applicationId)
   const reject = useRejectStudentApplication(applicationId)
+  const markRefunded = useMarkDepositRefunded(applicationId)
+  const isAdmin = useIsOperatorAdmin()
 
   const [routeId, setRouteId] = useState('')
   const [schoolName, setSchoolName] = useState('')
@@ -132,8 +136,63 @@ export function ApplicationReview() {
             <span className="text-muted-foreground">{t('operator.applications.submitted')}</span>
             <span>{application.created_at.slice(0, 10)}</span>
           </div>
+          {application.parent_note && (
+            <div className="flex flex-col gap-1 border-t pt-2">
+              <span className="text-muted-foreground">{t('operator.applications.parentNote')}</span>
+              <span className="whitespace-pre-line">{application.parent_note}</span>
+            </div>
+          )}
         </CardContent>
       </Card>
+
+      {application.deposit_status && (
+        <Card className="max-w-lg">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>{t('operator.applications.deposit')}</CardTitle>
+            <Badge variant={application.deposit_status === 'refund_due' ? 'destructive' : 'outline'}>
+              {t(`operator.applications.deposit_${application.deposit_status}`)}
+            </Badge>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2 text-sm">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">{t('operator.applications.depositAmount')}</span>
+              <span>RM {formatMoney(application.deposit_amount ?? 0)}</span>
+            </div>
+            {application.deposit_paid_at && (
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">{t('operator.applications.depositPaidOn')}</span>
+                <span>{application.deposit_paid_at.slice(0, 10)}</span>
+              </div>
+            )}
+            {application.deposit_receipt_number && (
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">{application.deposit_receipt_number}</span>
+                <a
+                  href={depositReceiptUrl(application.id)}
+                  className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
+                >
+                  {t('common.downloadReceipt')}
+                </a>
+              </div>
+            )}
+            {application.deposit_status === 'refund_due' && (
+              <div className="flex flex-col gap-2 border-t pt-3">
+                <p className="text-muted-foreground">{t('operator.applications.depositRefundHint')}</p>
+                {isAdmin && (
+                  <Button
+                    variant="outline"
+                    className="self-start"
+                    disabled={markRefunded.isPending}
+                    onClick={() => markRefunded.mutate()}
+                  >
+                    {t('operator.applications.depositMarkRefunded')}
+                  </Button>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {application.status === 'pending' ? (
         <>
