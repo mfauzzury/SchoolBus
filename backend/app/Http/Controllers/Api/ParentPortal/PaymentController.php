@@ -13,6 +13,7 @@ use App\Services\BillplzService;
 use App\Services\PaymentAttemptSettler;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -37,36 +38,89 @@ class PaymentController extends Controller
         ];
     }
 
-    /**
-     * Pay the sign-up deposit for one of the parent's own applications. The amount is
-     * the one fixed when they applied; the client never supplies it.
-     */
+    /** Pay the sign-up deposit for one of the parent's own applications. */
     public function deposit(Request $request, StudentApplication $studentApplication): JsonResponse
+    {
+        abort_unless($studentApplication->parent_id === $request->user()->parentProfile->id, 404);
+
+        return $this->startDepositCheckout($request, collect([$studentApplication]));
+    }
+
+    /**
+     * Pay the deposits of several children in one Billplz payment: the ones named, or
+     * every child of this parent that is still waiting for its deposit.
+     */
+    public function depositAll(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'application_ids' => 'nullable|array|min:1',
+            'application_ids.*' => 'integer|distinct',
+        ]);
+
+        $applications = $request->user()->parentProfile->studentApplications()
+            ->where('deposit_status', 'unpaid')
+            ->where('status', 'pending')
+            ->when(isset($data['application_ids']), fn ($q) => $q->whereIn('id', $data['application_ids']))
+            ->orderBy('id')
+            ->get();
+
+        abort_if($applications->isEmpty(), 422, 'There is no deposit to pay.');
+        abort_if(
+            isset($data['application_ids']) && $applications->count() !== count($data['application_ids']),
+            422,
+            'One or more of these applications has no deposit to pay.',
+        );
+
+        return $this->startDepositCheckout($request, $applications);
+    }
+
+    /**
+     * One Billplz bill for the deposits of these applications. The amount is what each
+     * application was fixed at when it was made; the client never supplies it.
+     *
+     * @param  Collection<int, StudentApplication>  $applications
+     */
+    private function startDepositCheckout(Request $request, Collection $applications): JsonResponse
     {
         $user = $request->user();
         $operator = $user->busOperator;
 
-        abort_unless($studentApplication->parent_id === $user->parentProfile->id, 404);
-        abort_unless($studentApplication->depositIsUnpaid() && $studentApplication->status === 'pending', 422, 'There is no deposit to pay for this application.');
+        abort_unless(
+            $applications->every(fn (StudentApplication $a) => $a->depositIsUnpaid() && $a->status === 'pending'),
+            422,
+            'There is no deposit to pay for this application.',
+        );
         abort_unless($operator->hasBillplz(), 422, 'Online payments are not available for this operator.');
 
+        $ids = $applications->pluck('id')->sort()->values();
+
         // Tapping "pay" twice (or coming back later) reuses the open bill rather than opening a second one.
-        $open = PaymentAttempt::where('student_application_id', $studentApplication->id)
+        $open = PaymentAttempt::with('studentApplications:id')
+            ->where('user_id', $user->id)
             ->where('status', PaymentAttemptStatus::Pending)
             ->whereNotNull('bill_url')
+            ->whereHas('studentApplications')
             ->latest('id')
-            ->first();
+            ->get()
+            ->first(fn (PaymentAttempt $a) => $a->studentApplications->pluck('id')->sort()->values()->all() === $ids->all());
 
         if ($open) {
             return response()->json(['id' => $open->id, 'url' => $open->bill_url]);
         }
 
-        $attempt = PaymentAttempt::create([
-            'tenant_id' => $user->tenant_id,
-            'user_id' => $user->id,
-            'student_application_id' => $studentApplication->id,
-            'amount' => $studentApplication->deposit_amount,
-        ]);
+        $attempt = DB::transaction(function () use ($user, $applications) {
+            $attempt = PaymentAttempt::create([
+                'tenant_id' => $user->tenant_id,
+                'user_id' => $user->id,
+                'amount' => $applications->sum(fn (StudentApplication $a) => (float) $a->deposit_amount),
+            ]);
+
+            $attempt->studentApplications()->attach(
+                $applications->mapWithKeys(fn (StudentApplication $a) => [$a->id => ['amount' => $a->deposit_amount]])->all(),
+            );
+
+            return $attempt;
+        });
 
         try {
             $bill = (new BillplzService($operator))->createBill(
@@ -226,11 +280,8 @@ class PaymentController extends Controller
             'bill_url' => $attempt->status === PaymentAttemptStatus::Pending ? $attempt->bill_url : null,
             // One receipt per invoice paid, so the success page can offer them straight away.
             'receipts' => $this->receipts($attempt),
-            // Set when this checkout was a sign-up deposit, so the return page can say so and link the receipt.
-            'application_id' => $attempt->student_application_id,
-            'deposit_receipt_number' => $attempt->student_application_id && $attempt->status === PaymentAttemptStatus::Paid
-                ? $attempt->studentApplication?->deposit_receipt_number
-                : null,
+            // One per child whose deposit this checkout paid; empty for a bill payment.
+            'deposit_receipts' => $this->depositReceipts($attempt),
         ];
     }
 
@@ -252,6 +303,24 @@ class PaymentController extends Controller
                 'amount' => $payment->amount_paid,
                 'student_name' => $payment->invoice->student->full_name,
             ])
+            ->all();
+    }
+
+    private function depositReceipts(PaymentAttempt $attempt): array
+    {
+        if ($attempt->status !== PaymentAttemptStatus::Paid) {
+            return [];
+        }
+
+        return $attempt->studentApplications()->orderBy('student_applications.id')->get()
+            ->filter(fn (StudentApplication $a) => $a->deposit_paid_at)
+            ->map(fn (StudentApplication $a) => [
+                'application_id' => $a->id,
+                'receipt_number' => $a->deposit_receipt_number,
+                'amount' => $a->deposit_amount,
+                'student_name' => $a->full_name,
+            ])
+            ->values()
             ->all();
     }
 

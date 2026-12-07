@@ -126,7 +126,8 @@ export type DepositStatus = 'unpaid' | 'paid' | 'refund_due' | 'refunded'
 
 export interface ApplyInput {
   full_name: string
-  date_of_birth: string
+  /** The 12-digit IC or MyKid number; date of birth and sex are read from it. */
+  ic_number: string
   school_name: string
   package_type: 'one_way' | 'return'
   parent_note?: string
@@ -194,9 +195,15 @@ export interface PaymentAttempt {
   bill_url: string | null
   /** One per invoice paid; empty until the attempt is paid. */
   receipts: PaymentReceipt[]
-  /** Set when this checkout was a sign-up deposit rather than bills. */
-  application_id: number | null
-  deposit_receipt_number: string | null
+  /** One per child whose sign-up deposit this payment covered; empty for a bill payment. */
+  deposit_receipts: DepositReceipt[]
+}
+
+export interface DepositReceipt {
+  application_id: number
+  receipt_number: string
+  amount: string
+  student_name: string
 }
 
 export interface PaymentReceipt {
@@ -219,10 +226,14 @@ export async function getPaymentConfig(): Promise<PaymentConfig> {
   return data
 }
 
-/** Opens the Billplz page for an application's deposit. */
-export async function startDepositPayment(applicationId: number): Promise<{ id: number; url: string }> {
+/**
+ * Opens one Billplz page for the deposits of these children, or of every child
+ * still waiting for a deposit when no ids are given.
+ */
+export async function startDepositPayment(applicationIds?: number[]): Promise<{ id: number; url: string }> {
   const { data } = await apiClient.post<{ id: number; url: string }>(
-    `/api/parent/student-applications/${applicationId}/deposit`,
+    '/api/parent/student-applications/deposit',
+    applicationIds ? { application_ids: applicationIds } : {},
   )
   return data
 }
@@ -270,7 +281,6 @@ export interface UpdateParentProfileInput {
   full_name: string
   relationship?: 'father' | 'mother' | 'guardian' | null
   gender?: 'male' | 'female' | null
-  ic_number: string
   phone: string
   email: string
   address_line1?: string | null

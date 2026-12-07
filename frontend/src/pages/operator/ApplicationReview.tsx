@@ -24,6 +24,7 @@ import { useIsOperatorAdmin } from '@/hooks/useAuth'
 import { useRoutes } from '@/hooks/useRoutes'
 import { cn, formatMoney } from '@/lib/utils'
 import { routeFeeFor } from '@/lib/billing'
+import { formatIc } from '@/lib/ic'
 import { depositReceiptUrl, type OperatorStudentApplication } from '@/api/studentApplications'
 
 const NO_STOP = 'none'
@@ -115,6 +116,14 @@ export function ApplicationReview() {
           <div className="flex justify-between">
             <span className="text-muted-foreground">{t('parent.enroll.dateOfBirth')}</span>
             <span>{application.date_of_birth.slice(0, 10)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">{t('operator.applications.icNumber')}</span>
+            <span>{application.ic_number ? formatIc(application.ic_number) : '—'}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">{t('operator.applications.gender')}</span>
+            <span>{application.gender ? t(`auth.registerParent.${application.gender}`) : '—'}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">{t('operator.applications.requestedSchool')}</span>

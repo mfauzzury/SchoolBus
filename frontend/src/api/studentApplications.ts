@@ -5,6 +5,8 @@ export interface OperatorStudentApplication {
   id: number
   full_name: string
   date_of_birth: string
+  ic_number: string | null
+  gender: 'male' | 'female' | null
   school_name: string
   package_type: 'one_way' | 'return'
   status: 'pending' | 'approved' | 'rejected'

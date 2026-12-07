@@ -4,13 +4,27 @@ import { getCsrfCookie } from './auth'
 export interface TenantInfo {
   company_name: string
   logo_path: string | null
+  /** The operator asks for a deposit for each child. */
+  deposit_required: boolean
+  deposit_amount: string | null
+  deposit_note: string | null
+  /** The schools this operator's routes go to, for the child's school dropdown. */
+  schools: string[]
+}
+
+/** One child being enrolled while registering. */
+export interface RegisterChild {
+  full_name: string
+  /** The 12-digit IC or MyKid number; date of birth and sex are read from it. */
+  ic_number: string
+  school_name: string
+  package_type: 'one_way' | 'return'
 }
 
 export interface RegisterInput {
   full_name: string
   relationship?: 'father' | 'mother' | 'guardian'
   gender?: 'male' | 'female'
-  ic_number: string
   phone: string
   email: string
   /** Proof that this browser verified the email (see EmailCodeStep). */
@@ -23,6 +37,12 @@ export interface RegisterInput {
   emergency_contact_relationship?: string
   emergency_contact_phone?: string
   password: string
+  children: RegisterChild[]
+}
+
+export interface RegisterResult {
+  /** The parent has deposits to pay now. */
+  deposit_due: boolean
 }
 
 export async function fetchTenantByCode(operatorCode: string): Promise<TenantInfo> {
@@ -30,7 +50,8 @@ export async function fetchTenantByCode(operatorCode: string): Promise<TenantInf
   return data
 }
 
-export async function registerParent(operatorCode: string, input: RegisterInput): Promise<void> {
+export async function registerParent(operatorCode: string, input: RegisterInput): Promise<RegisterResult> {
   await getCsrfCookie()
-  await apiClient.post(`/api/register/${operatorCode}`, input)
+  const { data } = await apiClient.post<RegisterResult>(`/api/register/${operatorCode}`, input)
+  return data
 }

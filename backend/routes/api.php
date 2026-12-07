@@ -305,6 +305,8 @@ Route::middleware('auth:sanctum')->group(function () {
             // Each application emails the operator; a parent has no reason to send many a minute.
             Route::post('student-applications', [ParentStudentApplicationController::class, 'store'])
                 ->middleware('throttle:10,1');
+            Route::post('student-applications/deposit', [ParentPaymentController::class, 'depositAll'])
+                ->middleware('throttle:10,1');
             Route::post('student-applications/{studentApplication}/deposit', [ParentPaymentController::class, 'deposit'])
                 ->middleware('throttle:10,1');
             Route::get('student-applications/{studentApplication}/deposit-receipt', [ParentStudentApplicationController::class, 'depositReceipt']);

@@ -18,6 +18,8 @@ class StudentApplication extends Model
         'parent_id',
         'full_name',
         'date_of_birth',
+        'ic_number',
+        'gender',
         'school_name',
         'package_type',
         'billing_period',

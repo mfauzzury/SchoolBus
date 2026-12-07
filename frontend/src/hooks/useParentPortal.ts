@@ -63,7 +63,7 @@ export function usePaymentConfig() {
 }
 
 export function useStartDepositPayment() {
-  return useMutation({ mutationFn: (applicationId: number) => startDepositPayment(applicationId) })
+  return useMutation({ mutationFn: (applicationIds?: number[]) => startDepositPayment(applicationIds) })
 }
 
 export function useStartPayment() {

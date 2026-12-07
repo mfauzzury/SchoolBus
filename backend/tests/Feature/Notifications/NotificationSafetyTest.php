@@ -114,7 +114,7 @@ class NotificationSafetyTest extends TestCase
         [$parent] = $this->createParent($tenant);
 
         $apply = fn () => $this->actingAs($parent)->postJson('/api/parent/student-applications', [
-            'full_name' => 'Ali', 'date_of_birth' => '2018-03-04', 'school_name' => 'SK Maju', 'package_type' => 'return',
+            'full_name' => 'Ali', 'ic_number' => '180304-01-1111', 'school_name' => 'SK Maju', 'package_type' => 'return',
         ]);
 
         foreach (range(1, 10) as $i) {

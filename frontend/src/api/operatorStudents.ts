@@ -33,7 +33,7 @@ export interface StudentParent {
   id: number
   full_name: string
   relationship: string | null
-  ic_number: string
+  ic_number: string | null
   phone: string
   email: string
   address_line1: string | null

@@ -69,7 +69,7 @@ class SignupDepositTest extends TestCase
 
         $id = $this->actingAs($user)->postJson('/api/parent/student-applications', [
             'full_name' => 'Ali',
-            'date_of_birth' => '2018-03-04',
+            'ic_number' => '180304-01-1111',
             'school_name' => 'SK Demo',
             'package_type' => 'return',
             ...$extra,
@@ -200,7 +200,7 @@ class SignupDepositTest extends TestCase
             ->assertCreated();
 
         $attempt = PaymentAttempt::findOrFail($response->json('id'));
-        $this->assertSame($application->id, $attempt->student_application_id);
+        $this->assertSame([$application->id], $attempt->studentApplications()->pluck('student_applications.id')->all());
         $this->assertEquals(50, (float) $attempt->amount);
         $this->assertSame('bill_dep', $attempt->billplz_bill_id);
         Http::assertSent(fn (HttpRequest $request) => (int) $request['amount'] === 5000
@@ -335,8 +335,9 @@ class SignupDepositTest extends TestCase
             'billplz' => [...$billplz, 'x_signature' => $signature],
         ])->assertOk()
             ->assertJsonPath('status', 'paid')
-            ->assertJsonPath('application_id', $application->id)
-            ->assertJsonPath('deposit_receipt_number', $application->fresh()->deposit_receipt_number)
+            ->assertJsonPath('deposit_receipts.0.application_id', $application->id)
+            ->assertJsonPath('deposit_receipts.0.receipt_number', $application->fresh()->deposit_receipt_number)
+            ->assertJsonPath('deposit_receipts.0.student_name', 'Ali')
             ->assertJsonPath('receipts', []);
 
         $this->assertSame('paid', $application->fresh()->deposit_status);

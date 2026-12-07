@@ -107,6 +107,8 @@ class StudentApplicationController extends Controller
                 'pickup_stop_id' => $data['pickup_stop_id'] ?? null,
                 'full_name' => $studentApplication->full_name,
                 'date_of_birth' => $studentApplication->date_of_birth,
+                'ic_number' => $studentApplication->ic_number,
+                'gender' => $studentApplication->gender,
                 'school_name' => $data['school_name'],
                 'package_type' => $studentApplication->package_type,
                 'billing_period' => $studentApplication->billing_period,

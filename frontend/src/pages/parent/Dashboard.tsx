@@ -69,7 +69,7 @@ function ApplicationDeposit({ application }: { application: MyStudentApplication
           size="sm"
           disabled={startDeposit.isPending}
           onClick={() =>
-            startDeposit.mutate(application.id, { onSuccess: ({ url }) => window.location.assign(url) })
+            startDeposit.mutate([application.id], { onSuccess: ({ url }) => window.location.assign(url) })
           }
         >
           {t('parent.dashboard.payDeposit')}

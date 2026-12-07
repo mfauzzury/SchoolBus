@@ -158,32 +158,43 @@ class Notifier
         });
     }
 
-    /** The sign-up deposit was paid: the parent gets the receipt (PDF attached). */
-    public function depositReceived(StudentApplication $application): void
+    /**
+     * A sign-up deposit payment arrived: one email with a PDF receipt per child
+     * (the payment may have covered several).
+     *
+     * @param  iterable<StudentApplication>  $applications
+     */
+    public function depositReceived(iterable $applications): void
     {
-        $this->guard(function () use ($application) {
-            $application->loadMissing(['parentProfile.user', 'busOperator']);
-            $parent = $application->parentProfile;
+        $this->guard(function () use ($applications) {
+            $applications = collect($applications)
+                ->each(fn (StudentApplication $a) => $a->loadMissing(['parentProfile.user', 'busOperator']))
+                ->filter(fn (StudentApplication $a) => $a->deposit_paid_at && $a->parentProfile)
+                ->sortBy('id')
+                ->values();
 
-            if (! $parent || ! $application->deposit_paid_at) {
+            if ($applications->isEmpty()) {
                 return;
             }
+
+            $first = $applications->first();
+            $parent = $first->parentProfile;
 
             $this->send(
                 NotificationType::DEPOSIT_RECEIVED,
                 $this->parentEmail($parent),
                 $parent->full_name,
                 new DepositReceived(
-                    $application->busOperator->company_name,
+                    $first->busOperator->company_name,
                     $parent->full_name,
-                    $application->full_name,
-                    (string) $application->deposit_amount,
-                    $application->deposit_paid_at->copy()->setTimezone(config('app.billing_timezone'))->toDateString(),
-                    $application->id,
+                    $applications->pluck('full_name')->all(),
+                    (string) $applications->sum(fn (StudentApplication $a) => (float) $a->deposit_amount),
+                    $first->deposit_paid_at->copy()->setTimezone(config('app.billing_timezone'))->toDateString(),
+                    $applications->pluck('id')->all(),
                 ),
-                $application->deposit_receipt_number.': '.$application->full_name,
-                $application->tenant_id,
-                "deposit_received:{$application->id}",
+                $applications->pluck('deposit_receipt_number')->implode(', ').': '.$applications->pluck('full_name')->implode(', '),
+                $first->tenant_id,
+                'deposit_received:'.$applications->pluck('id')->implode(','),
             );
         });
     }

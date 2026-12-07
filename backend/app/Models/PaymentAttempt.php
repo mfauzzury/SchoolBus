@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
- * One online checkout (a single Billplz bill) covering one or more invoices.
+ * One online checkout (a single Billplz bill) covering one or more invoices, or the sign-up deposits of one or more children.
  * Billplz only reports a bill as a whole, so the bill↔invoices mapping lives here.
  */
 class PaymentAttempt extends Model
@@ -19,7 +19,6 @@ class PaymentAttempt extends Model
     protected $fillable = [
         'tenant_id',
         'user_id',
-        'student_application_id',
         'billplz_bill_id',
         'bill_url',
         'amount',
@@ -37,10 +36,10 @@ class PaymentAttempt extends Model
         return $this->belongsTo(User::class);
     }
 
-    /** Set when this checkout pays a sign-up deposit instead of invoices. */
-    public function studentApplication(): BelongsTo
+    /** The children whose sign-up deposits this checkout pays (empty when it pays invoices). */
+    public function studentApplications(): BelongsToMany
     {
-        return $this->belongsTo(StudentApplication::class);
+        return $this->belongsToMany(StudentApplication::class, 'payment_attempt_student_application')->withPivot('amount');
     }
 
     public function invoices(): BelongsToMany

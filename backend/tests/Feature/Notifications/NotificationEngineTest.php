@@ -206,7 +206,7 @@ class NotificationEngineTest extends TestCase
         [$parentUser] = $this->createParent($tenant);
 
         $this->actingAs($parentUser)->postJson('/api/parent/student-applications', [
-            'full_name' => 'Ali Bin Abu', 'date_of_birth' => '2018-03-04', 'school_name' => 'SK Maju', 'package_type' => 'return',
+            'full_name' => 'Ali Bin Abu', 'ic_number' => '180304-01-1111', 'school_name' => 'SK Maju', 'package_type' => 'return',
         ])->assertCreated();
 
         $log = $this->logs('application_received')->sole();

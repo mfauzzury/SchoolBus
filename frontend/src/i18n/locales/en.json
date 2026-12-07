@@ -714,12 +714,29 @@
         "you": "About you",
         "contact": "Contact",
         "emergency": "Emergency contact",
-        "password": "Password"
+        "password": "Password",
+        "children": "Your children"
       },
       "haveAccount": "Already have an account?",
       "logIn": "Log in",
       "next": "Next",
-      "back": "Back"
+      "back": "Back",
+      "childrenHint": "Add every child you want a place for. You can add more children later too.",
+      "depositPerChild": "Booking deposit: RM {{amount}} for each child",
+      "childNumber": "Child {{number}}",
+      "removeChild": "Remove",
+      "addChild": "Add another child",
+      "childFullName": "Child's full name",
+      "childFullNamePlaceholder": "e.g. Ahmad bin Ali",
+      "childIcNumber": "IC / MyKid number",
+      "childIcNumberPlaceholder": "e.g. 180304-01-1234",
+      "childIcNumberHint": "12 digits. The date of birth and sex are read from it. No IC yet? Use the MyKid number.",
+      "childGender": "Sex",
+      "childDateOfBirth": "Date of birth",
+      "childSchool": "School",
+      "childPackage": "Package",
+      "childIcSummary": "Born {{date}} · {{sex}}",
+      "selectSchool": "Select school"
     },
     "operatorSignup": {
       "title": "Set up your workspace",
@@ -778,7 +795,8 @@
     },
     "validation": {
       "required": "This field is required",
-      "email": "Enter a valid email address"
+      "email": "Enter a valid email address",
+      "childIc": "Enter the 12-digit IC or MyKid number, e.g. 180304-01-1234"
     },
     "password": {
       "placeholder": "Create a password",
@@ -1827,7 +1845,9 @@
       "deposit_refund_due": "Refund due",
       "deposit_refunded": "Refunded",
       "depositRefundHint": "This application was rejected. Please return the deposit to the parent (for example by bank transfer), then tap the button below.",
-      "depositMarkRefunded": "I have refunded the deposit"
+      "depositMarkRefunded": "I have refunded the deposit",
+      "icNumber": "IC / MyKid number",
+      "gender": "Sex"
     },
     "finances": {
       "title": "Finances",
@@ -2265,7 +2285,9 @@
       "depositTitle": "Booking deposit: RM {{amount}}",
       "depositExplain": "You pay this deposit now to book a place. The operator reviews your application after it is paid.",
       "submitAndPay": "Submit and pay RM {{amount}}",
-      "depositNotOpenedBody": "Your application is saved, but the payment page could not open. Go to your dashboard and tap \"Pay deposit\" to finish."
+      "depositNotOpenedBody": "Your application is saved, but the payment page could not open. Go to your dashboard and tap \"Pay deposit\" to finish.",
+      "icNumber": "IC / MyKid number",
+      "gender": "Sex"
     },
     "profile": {
       "title": "Profile",

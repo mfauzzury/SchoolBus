@@ -107,6 +107,27 @@ class BusOperator extends Model
             && filled($this->billplz_collection_id);
     }
 
+    /**
+     * The schools this operator's routes go to: what a parent picks from when applying.
+     * Read without the tenant scope because the registration page has no signed-in user.
+     *
+     * @return list<string>
+     */
+    public function schoolOptions(): array
+    {
+        return Route::withoutGlobalScopes()
+            ->where('tenant_id', $this->id)
+            ->whereNotNull('school_destination')
+            ->where('school_destination', '!=', '')
+            ->distinct()
+            ->orderBy('school_destination')
+            ->pluck('school_destination')
+            ->map(fn ($school) => trim($school))
+            ->unique()
+            ->values()
+            ->all();
+    }
+
     /** A deposit is only asked for when it is switched on, has an amount, and the parent can actually pay online. */
     public function requiresDeposit(): bool
     {

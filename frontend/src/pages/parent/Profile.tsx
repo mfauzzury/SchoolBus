@@ -120,7 +120,6 @@ const profileSchema = z.object({
   full_name: z.string().min(1),
   relationship: z.enum(['father', 'mother', 'guardian']).optional(),
   gender: z.enum(['male', 'female']).optional(),
-  ic_number: z.string().min(1),
   phone: z.string().min(1),
   email: z.string().email(),
   address_line1: z.string().optional(),
@@ -139,7 +138,6 @@ function toFormValues(profile?: ParentProfile | null): ProfileForm {
     full_name: profile?.full_name ?? '',
     relationship: profile?.relationship ?? undefined,
     gender: profile?.gender ?? undefined,
-    ic_number: profile?.ic_number ?? '',
     phone: profile?.phone ?? '',
     email: profile?.email ?? '',
     address_line1: profile?.address_line1 ?? '',
@@ -185,7 +183,6 @@ export function ParentProfilePage() {
       full_name: values.full_name,
       relationship: values.relationship ?? null,
       gender: values.gender ?? null,
-      ic_number: values.ic_number,
       phone: values.phone,
       email: values.email,
       address_line1: values.address_line1 || null,
@@ -237,11 +234,6 @@ export function ParentProfilePage() {
                   <Label htmlFor="full_name">{t('parent.profile.fullName')}</Label>
                   <Input id="full_name" {...register('full_name')} />
                   {errors.full_name && <p className="text-sm text-destructive">{errors.full_name.message}</p>}
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="ic_number">{t('parent.profile.icNumber')}</Label>
-                  <Input id="ic_number" {...register('ic_number')} />
-                  {errors.ic_number && <p className="text-sm text-destructive">{errors.ic_number.message}</p>}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label>{t('parent.profile.relationship')}</Label>

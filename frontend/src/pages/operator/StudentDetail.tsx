@@ -476,7 +476,7 @@ export function StudentDetail() {
                   {parent.email}
                 </a>
               </Detail>
-              <Detail label={t('operator.students.icNumber')}>{parent.ic_number}</Detail>
+              {parent.ic_number && <Detail label={t('operator.students.icNumber')}>{parent.ic_number}</Detail>}
               <Detail label={t('operator.students.address')}>{address || '—'}</Detail>
               <Detail label={t('operator.students.emergencyContact')}>
                 {parent.emergency_contact_name

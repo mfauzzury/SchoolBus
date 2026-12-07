@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers\Api\ParentPortal;
 
-use App\Enums\BillingPeriod;
 use App\Http\Controllers\Concerns\GeneratesReceipts;
 use App\Http\Controllers\Controller;
 use App\Models\StudentApplication;
-use App\Services\Notifier;
+use App\Services\StudentApplicationIntake;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class StudentApplicationController extends Controller
 {
@@ -22,35 +20,19 @@ class StudentApplicationController extends Controller
             ->get();
     }
 
-    public function store(Request $request)
+    public function store(Request $request, StudentApplicationIntake $intake)
     {
         $data = $request->validate([
-            'full_name' => 'required|string|max:255',
-            'date_of_birth' => 'required|date|before:today',
-            'school_name' => 'required|string|max:255',
-            'package_type' => ['required', Rule::in(['one_way', 'return'])],
+            ...StudentApplicationIntake::rules($request->user()->busOperator),
             'parent_note' => 'nullable|string|max:1000',
         ]);
 
-        $parent = $request->user()->parentProfile;
-        $operator = $request->user()->busOperator;
-        $needsDeposit = $operator->requiresDeposit();
-
-        $application = $parent->studentApplications()->create([
-            ...$data,
-            // Billing is monthly-only for now; the column is kept for paying ahead later.
-            'billing_period' => BillingPeriod::Monthly,
-            'status' => 'pending',
-            // What the parent is asked to pay is fixed now, so a later settings change doesn't move it.
-            'deposit_status' => $needsDeposit ? 'unpaid' : null,
-            'deposit_amount' => $needsDeposit ? $operator->deposit_amount : null,
-            'deposit_note' => $needsDeposit ? $operator->deposit_note : null,
-        ]);
-
-        // With a deposit, the operator hears about it once the deposit is paid (see PaymentAttemptSettler).
-        if (! $needsDeposit) {
-            app(Notifier::class)->applicationReceived($application);
-        }
+        $application = $intake->submit(
+            $request->user()->parentProfile,
+            $request->user()->busOperator,
+            $data,
+            $data['parent_note'] ?? null,
+        );
 
         return response()->json($application, 201);
     }

@@ -8,6 +8,9 @@ import { useTranslation } from 'react-i18next'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { FieldError } from '@/components/FieldError'
+import { IcSummary } from '@/components/IcSummary'
+import { SchoolSelect } from '@/components/SchoolSelect'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -18,16 +21,23 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {
+  useParentRoutes,
   usePaymentConfig,
   useStartDepositPayment,
   useSubmitStudentApplication,
 } from '@/hooks/useParentPortal'
 import { cn, formatMoney } from '@/lib/utils'
+import { parseIc, withIcFormat } from '@/lib/ic'
 
 const applySchema = z.object({
   full_name: z.string().min(1),
-  date_of_birth: z.string().min(1),
-  school_name: z.string().min(1),
+  // Date of birth and sex are read from the IC number, so they are not asked.
+  ic_number: z
+    .string()
+    .trim()
+    .min(1, 'auth.validation.required')
+    .refine((value) => value === '' || parseIc(value) !== null, 'auth.validation.childIc'),
+  school_name: z.string().min(1, 'auth.validation.required'),
   package_type: z.enum(['one_way', 'return']),
   parent_note: z.string().max(1000).optional(),
 })
@@ -54,7 +64,7 @@ export function EnrollChild() {
     resolver: zodResolver(applySchema),
     defaultValues: {
       full_name: '',
-      date_of_birth: '',
+      ic_number: '',
       school_name: '',
       package_type: 'return',
       parent_note: '',
@@ -62,12 +72,17 @@ export function EnrollChild() {
   })
 
   const packageType = watch('package_type')
+  const icNumber = watch('ic_number')
+  const schoolName = watch('school_name') ?? ''
+  const { data: routes } = useParentRoutes()
+  // The schools the operator's routes go to; the box turns into plain text if there are none.
+  const schools = [...new Set((routes ?? []).map((r) => r.school_destination?.trim()).filter((v): v is string => !!v))].sort()
 
   const onSubmit = (values: ApplyForm) => {
     submit.mutate(
       {
         full_name: values.full_name,
-        date_of_birth: values.date_of_birth,
+        ic_number: values.ic_number,
         school_name: values.school_name,
         package_type: values.package_type,
         parent_note: values.parent_note?.trim() || undefined,
@@ -80,7 +95,7 @@ export function EnrollChild() {
           }
           // Saved first; now go and pay the deposit. If that page can't open, the
           // parent can pay from the dashboard.
-          startDeposit.mutate(application.id, {
+          startDeposit.mutate([application.id], {
             onSuccess: ({ url }) => window.location.assign(url),
             onError: () => {
               setDepositPending(true)
@@ -127,18 +142,27 @@ export function EnrollChild() {
             )}
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="date_of_birth">{t('parent.enroll.dateOfBirth')}</Label>
-            <Input id="date_of_birth" type="date" {...register('date_of_birth')} />
-            {errors.date_of_birth && (
-              <p className="text-sm text-destructive">{errors.date_of_birth.message}</p>
-            )}
+            <Label htmlFor="ic_number">{t('parent.enroll.icNumber')}</Label>
+            <Input
+              id="ic_number"
+              inputMode="numeric"
+              maxLength={14}
+              placeholder={t('auth.registerParent.childIcNumberPlaceholder')}
+              {...withIcFormat(register('ic_number'))}
+            />
+            <p className="text-xs text-muted-foreground">{t('auth.registerParent.childIcNumberHint')}</p>
+            <IcSummary value={icNumber} />
+            <FieldError message={errors.ic_number?.message} />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="school_name">{t('parent.enroll.school')}</Label>
-            <Input id="school_name" {...register('school_name')} />
-            {errors.school_name && (
-              <p className="text-sm text-destructive">{errors.school_name.message}</p>
-            )}
+            <SchoolSelect
+              id="school_name"
+              schools={schools}
+              value={schoolName}
+              onChange={(school) => setValue('school_name', school, { shouldValidate: true })}
+            />
+            <FieldError message={errors.school_name?.message} />
           </div>
 
           <div className="flex flex-col gap-1.5">

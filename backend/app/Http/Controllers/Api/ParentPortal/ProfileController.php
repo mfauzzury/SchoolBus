@@ -21,7 +21,7 @@ class ProfileController extends Controller
             'full_name' => 'required|string|max:255',
             'relationship' => ['nullable', Rule::in(['father', 'mother', 'guardian'])],
             'gender' => ['nullable', Rule::in(['male', 'female'])],
-            'ic_number' => 'required|string|max:255',
+            'ic_number' => 'nullable|string|max:255',
             'phone' => 'required|string|max:255',
             'email' => ['required', 'email', Rule::unique('parents', 'email')->ignore($profile->id)],
             'address_line1' => 'nullable|string|max:255',

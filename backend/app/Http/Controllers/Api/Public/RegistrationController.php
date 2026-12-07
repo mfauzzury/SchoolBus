@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api\Public;
 use App\Http\Controllers\Controller;
 use App\Models\BusOperator;
 use App\Models\ParentProfile;
+use App\Models\StudentApplication;
 use App\Models\User;
+use App\Services\StudentApplicationIntake;
 use App\Support\EmailOtp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,10 +28,16 @@ class RegistrationController extends Controller
         return response()->json([
             'company_name' => $tenant->company_name,
             'logo_url' => $tenant->logo_url,
+            // So the "your children" step can say up front what a deposit costs per child.
+            'deposit_required' => $tenant->requiresDeposit(),
+            'deposit_amount' => $tenant->requiresDeposit() ? $tenant->deposit_amount : null,
+            'deposit_note' => $tenant->requiresDeposit() ? $tenant->deposit_note : null,
+            // The schools a child can be put down for: the ones this operator's routes go to.
+            'schools' => $tenant->schoolOptions(),
         ]);
     }
 
-    public function store(Request $request, string $operatorCode, EmailOtp $otp)
+    public function store(Request $request, string $operatorCode, EmailOtp $otp, StudentApplicationIntake $intake)
     {
         $tenant = BusOperator::where('operator_code', $operatorCode)->firstOrFail();
 
@@ -40,7 +48,6 @@ class RegistrationController extends Controller
             'full_name' => 'required|string|max:255',
             'relationship' => ['nullable', Rule::in(['father', 'mother', 'guardian'])],
             'gender' => ['nullable', Rule::in(['male', 'female'])],
-            'ic_number' => 'required|string|max:255',
             'phone' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'email_token' => 'nullable|string|max:255',
@@ -52,6 +59,9 @@ class RegistrationController extends Controller
             'emergency_contact_relationship' => 'nullable|string|max:255',
             'emergency_contact_phone' => 'nullable|string|max:255',
             'password' => ['required', 'string', Password::min(8)->letters()->numbers()],
+            // The children being enrolled; each becomes an application for the operator to review.
+            'children' => 'nullable|array|max:10',
+            ...StudentApplicationIntake::rules($tenant, 'children.*.'),
         ], ['email.unique' => 'taken']);
 
         // The email must have been proven with a one-time code, by this browser.
@@ -59,7 +69,9 @@ class RegistrationController extends Controller
             throw ValidationException::withMessages(['email' => ['unverified']]);
         }
 
-        $user = DB::transaction(function () use ($tenant, $data) {
+        $applications = [];
+
+        $user = DB::transaction(function () use ($tenant, $data, $intake, &$applications) {
             $user = User::create([
                 'tenant_id' => $tenant->id,
                 'name' => $data['full_name'],
@@ -68,13 +80,12 @@ class RegistrationController extends Controller
             ]);
             $user->assignRole('parent');
 
-            ParentProfile::create([
+            $profile = ParentProfile::create([
                 'tenant_id' => $tenant->id,
                 'user_id' => $user->id,
                 'full_name' => $data['full_name'],
                 'relationship' => $data['relationship'] ?? null,
                 'gender' => $data['gender'] ?? null,
-                'ic_number' => $data['ic_number'],
                 'phone' => $data['phone'],
                 'email' => $data['email'],
                 'address_line1' => $data['address_line1'] ?? null,
@@ -86,14 +97,28 @@ class RegistrationController extends Controller
                 'emergency_contact_phone' => $data['emergency_contact_phone'] ?? null,
             ]);
 
+            // Created with the account, so a bad child (or no account) never leaves half of it behind.
+            foreach ($data['children'] ?? [] as $child) {
+                $applications[] = $intake->submit($profile, $tenant, $child, announce: false);
+            }
+
             return $user;
         });
 
         $otp->forget(EmailOtp::REGISTRATION, $data['email']);
 
+        // Now that the account exists for good, tell the operator about the children who need no deposit.
+        foreach ($applications as $application) {
+            $intake->announce($application);
+        }
+
         Auth::login($user);
         $request->session()->regenerate();
 
-        return response()->json(['message' => 'Registered'], 201);
+        return response()->json([
+            'message' => 'Registered',
+            // The parent still has deposits to pay; the app takes them straight to the payment page.
+            'deposit_due' => collect($applications)->contains(fn (StudentApplication $a) => $a->depositIsUnpaid()),
+        ], 201);
     }
 }

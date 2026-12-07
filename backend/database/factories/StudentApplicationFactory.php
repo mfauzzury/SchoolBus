@@ -23,6 +23,8 @@ class StudentApplicationFactory extends Factory
             'parent_id' => ParentProfile::factory(),
             'full_name' => fake()->firstName(),
             'date_of_birth' => fake()->dateTimeBetween('-12 years', '-5 years')->format('Y-m-d'),
+            'ic_number' => fake()->numerify('###########'),
+            'gender' => fake()->randomElement(['male', 'female']),
             'school_name' => fake()->company().' School',
             'package_type' => PackageType::Return,
             'billing_period' => BillingPeriod::Monthly,

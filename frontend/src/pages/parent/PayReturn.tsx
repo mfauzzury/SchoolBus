@@ -62,8 +62,8 @@ export function PayReturn() {
   const paid = current?.status === 'paid'
   const retryUrl = current?.bill_url ?? null
   // The same page serves a sign-up deposit (route /parent/enroll/return/:attemptId).
-  const depositApplicationId = current?.application_id ?? null
-  const isDeposit = depositApplicationId !== null || pathname.startsWith('/parent/enroll/')
+  const depositReceipts = current?.deposit_receipts ?? []
+  const isDeposit = depositReceipts.length > 0 || pathname.startsWith('/parent/enroll/')
   const backTo = isDeposit ? '/parent/dashboard' : '/parent/invoices'
 
   if (paid) {
@@ -79,20 +79,27 @@ export function PayReturn() {
               ? t('parent.pay.return.depositSuccessDescription', { amount: formatMoney(current!.amount) })
               : t('parent.pay.return.successDescription', { amount: formatMoney(current!.amount) })}
           </p>
-          {depositApplicationId !== null && current!.deposit_receipt_number && (
-            <div className="mt-2 flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left text-sm">
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate font-medium">{t('parent.pay.return.depositReceiptName')}</span>
-                <span className="text-xs text-muted-foreground">
-                  {current!.deposit_receipt_number} · RM {formatMoney(current!.amount)}
-                </span>
-              </div>
-              <a
-                href={depositReceiptUrl(depositApplicationId)}
-                className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')}
-              >
-                {t('common.downloadReceipt')}
-              </a>
+          {depositReceipts.length > 0 && (
+            <div className="mt-2 flex w-full flex-col gap-2">
+              {depositReceipts.map((receipt) => (
+                <div
+                  key={receipt.application_id}
+                  className="flex items-center justify-between gap-3 rounded-lg border p-3 text-left text-sm"
+                >
+                  <div className="flex min-w-0 flex-col">
+                    <span className="truncate font-medium">{receipt.student_name}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {receipt.receipt_number} · RM {formatMoney(receipt.amount)}
+                    </span>
+                  </div>
+                  <a
+                    href={depositReceiptUrl(receipt.application_id)}
+                    className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')}
+                  >
+                    {t('common.downloadReceipt')}
+                  </a>
+                </div>
+              ))}
             </div>
           )}
           {current!.receipts.length > 0 && (

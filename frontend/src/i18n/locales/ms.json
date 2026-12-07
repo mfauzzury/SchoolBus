@@ -713,12 +713,29 @@
         "you": "Tentang anda",
         "contact": "Hubungan",
         "emergency": "Kenalan kecemasan",
-        "password": "Kata laluan"
+        "password": "Kata laluan",
+        "children": "Anak anda"
       },
       "haveAccount": "Sudah ada akaun?",
       "logIn": "Log masuk",
       "next": "Seterusnya",
-      "back": "Kembali"
+      "back": "Kembali",
+      "childrenHint": "Tambah setiap anak yang anda mahu tempatkan. Anda boleh menambah anak lain kemudian.",
+      "depositPerChild": "Deposit tempahan: RM {{amount}} untuk setiap anak",
+      "childNumber": "Anak {{number}}",
+      "removeChild": "Buang",
+      "addChild": "Tambah anak lain",
+      "childFullName": "Nama penuh anak",
+      "childFullNamePlaceholder": "cth. Ahmad bin Ali",
+      "childIcNumber": "No. IC / MyKid",
+      "childIcNumberPlaceholder": "cth. 180304-01-1234",
+      "childIcNumberHint": "12 digit. Tarikh lahir dan jantina dibaca daripadanya. Belum ada IC? Gunakan no. MyKid.",
+      "childGender": "Jantina",
+      "childDateOfBirth": "Tarikh lahir",
+      "childSchool": "Sekolah",
+      "childPackage": "Pakej",
+      "childIcSummary": "Lahir {{date}} · {{sex}}",
+      "selectSchool": "Pilih sekolah"
     },
     "operatorSignup": {
       "title": "Sediakan ruang kerja anda",
@@ -777,7 +794,8 @@
     },
     "validation": {
       "required": "Ruangan ini diperlukan",
-      "email": "Masukkan alamat e-mel yang sah"
+      "email": "Masukkan alamat e-mel yang sah",
+      "childIc": "Masukkan 12 digit no. IC atau MyKid, cth. 180304-01-1234"
     },
     "password": {
       "placeholder": "Cipta kata laluan",
@@ -1824,7 +1842,9 @@
       "deposit_refund_due": "Perlu dipulangkan",
       "deposit_refunded": "Telah dipulangkan",
       "depositRefundHint": "Permohonan ini telah ditolak. Sila pulangkan deposit kepada ibu bapa (contohnya melalui pindahan bank), kemudian tekan butang di bawah.",
-      "depositMarkRefunded": "Saya telah memulangkan deposit"
+      "depositMarkRefunded": "Saya telah memulangkan deposit",
+      "icNumber": "No. IC / MyKid",
+      "gender": "Jantina"
     },
     "finances": {
       "title": "Kewangan",
@@ -2260,7 +2280,9 @@
       "depositTitle": "Deposit tempahan: RM {{amount}}",
       "depositExplain": "Anda membayar deposit ini sekarang untuk menempah tempat. Pengendali menyemak permohonan anda selepas bayaran dibuat.",
       "submitAndPay": "Hantar dan bayar RM {{amount}}",
-      "depositNotOpenedBody": "Permohonan anda telah disimpan, tetapi halaman bayaran tidak dapat dibuka. Pergi ke papan pemuka dan tekan \"Bayar deposit\" untuk selesaikan."
+      "depositNotOpenedBody": "Permohonan anda telah disimpan, tetapi halaman bayaran tidak dapat dibuka. Pergi ke papan pemuka dan tekan \"Bayar deposit\" untuk selesaikan.",
+      "icNumber": "No. IC / MyKid",
+      "gender": "Jantina"
     },
     "profile": {
       "title": "Profil",
