@@ -22,7 +22,7 @@ import {
 } from '@/hooks/useStudentApplications'
 import { useIsOperatorAdmin } from '@/hooks/useAuth'
 import { useRoutes } from '@/hooks/useRoutes'
-import { cn, formatMoney } from '@/lib/utils'
+import { cn, formatDay, formatMoney } from '@/lib/utils'
 import { routeFeeFor } from '@/lib/billing'
 import { formatIc } from '@/lib/ic'
 import { depositReceiptUrl, type OperatorStudentApplication } from '@/api/studentApplications'
@@ -40,7 +40,7 @@ const statusVariant: Record<OperatorStudentApplication['status'], 'success' | 'i
 }
 
 export function ApplicationReview() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
   const applicationId = Number(id)
@@ -153,6 +153,23 @@ export function ApplicationReview() {
           )}
         </CardContent>
       </Card>
+
+      {application.terms_acceptance && (
+        <Card className="max-w-lg">
+          <CardHeader>
+            <CardTitle>{t('operator.applications.agreement')}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2 text-sm">
+            <p>
+              {t('operator.applications.agreementAccepted', {
+                title: application.terms_acceptance.title,
+                version: application.terms_acceptance.version,
+                date: formatDay(application.terms_acceptance.accepted_at, i18n.language),
+              })}
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       {application.deposit_status && (
         <Card className="max-w-lg">

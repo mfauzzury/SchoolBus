@@ -26,6 +26,8 @@ use App\Http\Controllers\Api\ParentPortal\AuthController as ParentAuthController
 use App\Http\Controllers\Api\Operator\AnnouncementController as OperatorAnnouncementController;
 use App\Http\Controllers\Api\Operator\BillingConfigController;
 use App\Http\Controllers\Api\Operator\DepositSettingsController;
+use App\Http\Controllers\Api\Operator\TermsController;
+use App\Http\Controllers\Api\ParentPortal\TermsAcceptanceController;
 use App\Http\Controllers\Api\Operator\BusController;
 use App\Http\Controllers\Api\Operator\DashboardController;
 use App\Http\Controllers\Api\Operator\DiscountConfigController;
@@ -220,6 +222,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('discount-config', [DiscountConfigController::class, 'show']);
             Route::get('billing-config', [BillingConfigController::class, 'show']);
             Route::get('deposit-settings', [DepositSettingsController::class, 'show']);
+            Route::get('terms', [TermsController::class, 'show']);
             Route::get('next-bills', [NextBillsController::class, 'index']);
             Route::get('next-bills/summary', [NextBillsController::class, 'summary']);
             Route::get('invoices', [InvoiceController::class, 'index']);
@@ -248,6 +251,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::put('discount-config', [DiscountConfigController::class, 'update']);
                 Route::put('billing-config', [BillingConfigController::class, 'update']);
                 Route::put('deposit-settings', [DepositSettingsController::class, 'update']);
+                Route::put('terms', [TermsController::class, 'update']);
                 Route::post('next-bills', [NextBillsController::class, 'store']);
                 Route::post('invoices', [InvoiceController::class, 'store']);
                 Route::post('invoices/{invoice}/payments', [PaymentController::class, 'store']);
@@ -321,6 +325,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::put('profile/about', [ParentProfileController::class, 'updateAbout']);
             Route::post('profile/avatar', [ParentProfileController::class, 'uploadAvatar']);
             Route::put('profile/password', [ParentProfileController::class, 'updatePassword']);
+            Route::get('terms-acceptance', [TermsAcceptanceController::class, 'show']);
         });
     });
 });

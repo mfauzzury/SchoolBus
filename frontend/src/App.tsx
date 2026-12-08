@@ -34,6 +34,7 @@ import { NextBills } from '@/pages/operator/NextBills'
 import { BillDetail } from '@/pages/operator/BillDetail'
 import { Settings } from '@/pages/operator/Settings'
 import { BillingSettings } from '@/pages/operator/BillingSettings'
+import { TermsSettings } from '@/pages/operator/TermsSettings'
 import { TransitCenters } from '@/pages/operator/TransitCenters'
 import { TransitCenterPrice } from '@/pages/operator/TransitCenterPrice'
 import { TransitRequestReview } from '@/pages/operator/TransitRequestReview'
@@ -108,6 +109,7 @@ function App() {
             <Route path="/operator/settings" element={<SettingsLayout />}>
               <Route index element={<Settings />} />
               <Route path="billing" element={<BillingSettings />} />
+              <Route path="terms" element={<TermsSettings />} />
             </Route>
             {/* Fleet management lives in the menu now; the old Settings addresses still work. */}
             <Route path="/operator/routes" element={<RoutesPage />} />

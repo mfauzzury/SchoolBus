@@ -130,13 +130,27 @@ class RegistrationChildrenTest extends TestCase
         $this->register([$this->child(['ic_number' => ''])])
             ->assertStatus(422)->assertJsonValidationErrors(['children.0.ic_number']);
         // Not 12 digits, an impossible date, and a birth date in the future are all refused.
-        foreach (['MK-998877', '181301011111', '991231011111x', now()->addDay()->format('ymd').'011111'] as $bad) {
+        foreach (['MK-998877', '181301011111', '991231011111x', '271231011111', '180304001111', now()->addDay()->format('ymd').'011111'] as $bad) {
             $this->register([$this->child(), $this->child(['ic_number' => $bad])])
                 ->assertStatus(422)->assertJsonValidationErrors(['children.1.ic_number']);
         }
 
         $this->assertNull(User::where('email', 'aminah@example.test')->first());
         $this->assertSame(0, StudentApplication::count());
+    }
+
+    public function test_the_refusal_says_what_is_wrong_with_the_ic(): void
+    {
+        $this->operator();
+
+        $this->register([$this->child(['ic_number' => '181301011111'])])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.children\.0\.ic_number.0', fn ($m) => true);
+
+        $this->register([$this->child(['ic_number' => '181301011111'])])
+            ->assertJsonFragment(['The date of birth in this IC number does not exist. Please check the first 6 digits.']);
+        $this->register([$this->child(['ic_number' => '271231011111'])])
+            ->assertJsonFragment(['This IC number gives an age over 25. Please check the first 6 digits.']);
     }
 
     public function test_date_of_birth_and_sex_come_from_the_ic_even_if_the_client_sends_others(): void
@@ -171,7 +185,7 @@ class RegistrationChildrenTest extends TestCase
         Route::factory()->create(['tenant_id' => $other->id, 'school_destination' => 'SK Someone Else']);
 
         $this->getJson('/api/register/10000')->assertOk()->assertExactJsonStructure([
-            'company_name', 'logo_url', 'deposit_required', 'deposit_amount', 'deposit_note', 'schools',
+            'company_name', 'logo_url', 'deposit_required', 'deposit_amount', 'deposit_note', 'schools', 'terms',
         ])->assertJsonPath('schools', ['SK Taman Maju', 'SMK Bukit']);
     }
 

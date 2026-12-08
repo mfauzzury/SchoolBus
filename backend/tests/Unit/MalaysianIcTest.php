@@ -34,9 +34,44 @@ class MalaysianIcTest extends TestCase
 
     public function test_the_century_follows_this_year(): void
     {
-        // 26 is this year; anything later can only be last century.
-        $this->assertSame('2026-01-01', MalaysianIc::parse('260101011111', Carbon::parse('2026-12-08'))['date_of_birth']->toDateString());
-        $this->assertSame('1927-01-01', MalaysianIc::parse('270101011111', Carbon::parse('2026-12-08'))['date_of_birth']->toDateString());
+        // In mid-2010, 09 is 2009 and 99 can only be 1999: a two-digit year later than this year's belongs to the 1900s.
+        $today = Carbon::parse('2010-06-01');
+
+        $this->assertSame('2009-12-31', MalaysianIc::parse('091231011111', $today)['date_of_birth']->toDateString());
+        $this->assertSame('1999-12-31', MalaysianIc::parse('991231011111', $today)['date_of_birth']->toDateString());
+        // And in 2026 the same 99 is a 27-year-old, which no child on the bus is.
+        $this->assertSame('too_old', MalaysianIc::problem('991231011111', Carbon::parse('2026-12-08')));
+    }
+
+    #[DataProvider('problems')]
+    public function test_it_says_what_is_wrong(string $value, string $problem): void
+    {
+        $this->assertSame($problem, MalaysianIc::problem($value, $this->today()));
+        $this->assertNull(MalaysianIc::parse($value, $this->today()));
+    }
+
+    /** @return array<string, array{0: string, 1: string}> */
+    public static function problems(): array
+    {
+        return [
+            'not 12 digits' => ['18030401111', 'format'],
+            'a birth certificate number' => ['MK-998877', 'format'],
+            'month 13' => ['181301011111', 'date'],
+            'day 32' => ['180132011111', 'date'],
+            'day that does not exist' => ['180230011111', 'date'],
+            '29 Feb in a non-leap year' => ['190229011111', 'date'],
+            'born tomorrow' => ['261209011111', 'future'],
+            'born in 1927, almost 100' => ['271231011111', 'too_old'],
+            'born in 1995' => ['950101011111', 'too_old'],
+            'place 00' => ['180304001111', 'place'],
+        ];
+    }
+
+    public function test_a_child_of_exactly_the_oldest_age_is_still_allowed(): void
+    {
+        // 25 years old today (born 8 Dec 2001), but 26 once tomorrow's birthday passes.
+        $this->assertNull(MalaysianIc::problem('011208011111', $this->today()));
+        $this->assertSame('too_old', MalaysianIc::problem('001207011111', $this->today()));
     }
 
     #[DataProvider('unusable')]

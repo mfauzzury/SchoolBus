@@ -25,6 +25,8 @@ export interface OperatorStudentApplication {
   deposit_paid_at: string | null
   deposit_reference: string | null
   deposit_receipt_number: string | null
+  /** The agreement the parent accepted at sign-up; null when the operator had none then. */
+  terms_acceptance: { accepted_at: string; version: number; title: string } | null
 }
 
 export interface ApplicationFilters {

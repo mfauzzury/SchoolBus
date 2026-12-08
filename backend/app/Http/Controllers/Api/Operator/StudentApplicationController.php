@@ -8,6 +8,7 @@ use App\Models\Route;
 use App\Models\RouteStop;
 use App\Models\Student;
 use App\Models\StudentApplication;
+use App\Models\TermAcceptance;
 use App\Services\InvoiceGenerator;
 use App\Services\Notifier;
 use Illuminate\Http\Request;
@@ -42,11 +43,20 @@ class StudentApplicationController extends Controller
 
     public function show(StudentApplication $studentApplication)
     {
-        return $studentApplication->load([
+        $studentApplication->load([
             'parentProfile:id,full_name,phone,email',
             'route:id,name',
             'resultingStudent:id,route_id,fee_override,billing_starts_on',
         ]);
+
+        // What the parent accepted when they signed up (null if this operator had no terms then).
+        $acceptance = TermAcceptance::with('terms')
+            ->where('parent_id', $studentApplication->parent_id)
+            ->latest('accepted_at')->latest('id')
+            ->first();
+        $studentApplication->setAttribute('terms_acceptance', $acceptance?->summary());
+
+        return $studentApplication;
     }
 
     public function approve(Request $request, StudentApplication $studentApplication)

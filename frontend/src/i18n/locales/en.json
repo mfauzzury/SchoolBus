@@ -182,6 +182,17 @@
     "package": {
       "one_way": "One-Way",
       "return": "Return"
+    },
+    "address": {
+      "postcode": "Postcode",
+      "postcodePlaceholder": "e.g. 40000",
+      "state": "State",
+      "selectState": "Select state",
+      "city": "Town / city",
+      "selectCity": "Select town / city",
+      "selectStateFirst": "Choose a state first",
+      "otherCity": "Other (type it)",
+      "typeCity": "Type your town / city"
     }
   },
   "language": {
@@ -217,7 +228,8 @@
     "profile": "Profile",
     "track": "Track",
     "live": "Live",
-    "transitCenters": "Transit centers & fares"
+    "transitCenters": "Transit centers & fares",
+    "settingsTerms": "Terms & consent"
   },
   "marketingNav": {
     "parents": "For Parents",
@@ -715,7 +727,8 @@
         "contact": "Contact",
         "emergency": "Emergency contact",
         "password": "Password",
-        "children": "Your children"
+        "children": "Your children",
+        "agreement": "Agreement"
       },
       "haveAccount": "Already have an account?",
       "logIn": "Log in",
@@ -736,7 +749,16 @@
       "childSchool": "School",
       "childPackage": "Package",
       "childIcSummary": "Born {{date}} · {{sex}}",
-      "selectSchool": "Select school"
+      "selectSchool": "Select school",
+      "agreementHint": "Please read the terms of {{company}}, then tick the boxes to continue.",
+      "agreementChanged": "The terms were just updated. Please read them again and tick the boxes.",
+      "agreementAccept": "I have read and agree to all of the terms above",
+      "summaryTitle": "Your booking",
+      "depositSummary": "Deposit: {{number}} × RM {{each}} = RM {{total}}",
+      "payNotice": "You will go to Billplz to pay safely. Your application goes to the operator once the deposit is paid.",
+      "submitPay": "Register and pay RM {{amount}}",
+      "accountCreated": "Your account is ready",
+      "openingPayment": "Opening the payment page…"
     },
     "operatorSignup": {
       "title": "Set up your workspace",
@@ -796,7 +818,13 @@
     "validation": {
       "required": "This field is required",
       "email": "Enter a valid email address",
-      "childIc": "Enter the 12-digit IC or MyKid number, e.g. 180304-01-1234"
+      "childIc": "Enter the 12-digit IC or MyKid number, e.g. 180304-01-1234",
+      "childIc_format": "Enter the 12-digit IC or MyKid number, e.g. 180304-01-1234",
+      "childIc_date": "The date of birth in this IC does not exist. Please check the first 6 digits.",
+      "childIc_future": "The date of birth in this IC is in the future. Please check the first 6 digits.",
+      "childIc_too_old": "This IC gives an age over 25. Please check the first 6 digits.",
+      "childIc_place": "The 7th and 8th digits of this IC are not valid. Please check the number.",
+      "postcode": "Postcode must be 5 digits"
     },
     "password": {
       "placeholder": "Create a password",
@@ -1847,7 +1875,9 @@
       "depositRefundHint": "This application was rejected. Please return the deposit to the parent (for example by bank transfer), then tap the button below.",
       "depositMarkRefunded": "I have refunded the deposit",
       "icNumber": "IC / MyKid number",
-      "gender": "Sex"
+      "gender": "Sex",
+      "agreement": "Agreement",
+      "agreementAccepted": "Accepted \"{{title}}\" (version {{version}}) on {{date}}"
     },
     "finances": {
       "title": "Finances",
@@ -2107,6 +2137,28 @@
       "approvedDone": "Approved.",
       "sameBusTwice": "This route already does the first part of this trip. Choose another bus run, such as an evening route.",
       "pickLaterRun": "Choose the bus run that picks up from the center (leaves at {{time}}). It must be a different run from the one above."
+    },
+    "terms": {
+      "title": "Terms & consent",
+      "description": "Parents read and accept these when they sign up with you, before they pay any deposit.",
+      "enable": "Ask parents to accept these terms when they sign up",
+      "currentVersion": "Current version: {{version}}, published {{date}}",
+      "docTitle": "Name of the agreement",
+      "docTitlePlaceholder": "e.g. Parent Service Agreement",
+      "sectionsHeading": "The terms",
+      "sectionsHint": "Write the agreement in sections. Parents can open and close each one.",
+      "sectionNumber": "Section {{number}}",
+      "sectionTitle": "Section title",
+      "sectionBody": "Text",
+      "noSections": "No sections yet.",
+      "addSection": "Add a section",
+      "removeSection": "Remove section",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "incomplete": "Fill in the name, and a title and text for every section, before turning this on.",
+      "saved": "Saved. New sign-ups will see this version.",
+      "save": "Save and publish",
+      "versionNote": "When you change the text, it becomes a new version. Parents who already signed up keep the version they accepted."
     }
   },
   "parent": {
@@ -2196,7 +2248,8 @@
       "depositError": "Could not open the payment page. Please try again.",
       "deposit_paid": "Deposit RM {{amount}} paid",
       "deposit_refund_due": "Deposit RM {{amount}} will be refunded by the operator",
-      "deposit_refunded": "Deposit RM {{amount}} refunded"
+      "deposit_refunded": "Deposit RM {{amount}} refunded",
+      "depositPayFailed": "Your account is ready, but we could not open the payment page. Press \"Pay deposit\" below to try again."
     },
     "child": {
       "back": "Back to dashboard",
@@ -2329,6 +2382,10 @@
       "emergencyContactPhone": "Emergency contact number",
       "saveChanges": "Save changes",
       "saveError": "Could not save changes. Try again."
+    },
+    "agreement": {
+      "tab": "Agreement",
+      "accepted": "You accepted version {{version}} on {{date}}."
     }
   },
   "tracking": {

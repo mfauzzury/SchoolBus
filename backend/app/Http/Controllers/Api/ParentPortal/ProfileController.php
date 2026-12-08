@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\ParentPortal;
 
 use App\Http\Controllers\Controller;
+use App\Models\BusOperator;
 use App\Models\ParentProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -27,6 +28,7 @@ class ProfileController extends Controller
             'address_line1' => 'nullable|string|max:255',
             'address_line2' => 'nullable|string|max:255',
             'city' => 'nullable|string|max:255',
+            'state' => ['nullable', Rule::in(BusOperator::STATES)],
             'postcode' => 'nullable|string|max:20',
             'emergency_contact_name' => 'nullable|string|max:255',
             'emergency_contact_relationship' => 'nullable|string|max:255',

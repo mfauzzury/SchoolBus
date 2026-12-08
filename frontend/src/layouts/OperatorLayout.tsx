@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Radio,
   ReceiptText,
+  ScrollText,
   Route,
   School,
   Wallet,
@@ -101,6 +102,7 @@ export function OperatorLayout() {
           badge: profilePercent < 100 ? `${profilePercent}%` : undefined,
         },
         { to: '/operator/settings/billing', label: t('nav.settingsBilling'), icon: ReceiptText },
+        { to: '/operator/settings/terms', label: t('nav.settingsTerms'), icon: ScrollText },
       ],
     },
   ]

@@ -31,8 +31,8 @@ class StudentApplicationIntake
             $prefix.'full_name' => 'required|string|max:255',
             // The 12-digit IC or MyKid number.
             $prefix.'ic_number' => ['required', 'string', 'max:30', function (string $attribute, mixed $value, \Closure $fail) {
-                if (MalaysianIc::parse($value) === null) {
-                    $fail('Enter the 12-digit IC or MyKid number, for example 180304-01-1234.');
+                if ($problem = MalaysianIc::problem($value)) {
+                    $fail(MalaysianIc::message($problem));
                 }
             }],
             // Picked from the operator's schools; free text only when the operator has none set up yet.

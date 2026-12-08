@@ -27,7 +27,7 @@ import {
   useSubmitStudentApplication,
 } from '@/hooks/useParentPortal'
 import { cn, formatMoney } from '@/lib/utils'
-import { parseIc, withIcFormat } from '@/lib/ic'
+import { icProblem, withIcFormat } from '@/lib/ic'
 
 const applySchema = z.object({
   full_name: z.string().min(1),
@@ -36,7 +36,10 @@ const applySchema = z.object({
     .string()
     .trim()
     .min(1, 'auth.validation.required')
-    .refine((value) => value === '' || parseIc(value) !== null, 'auth.validation.childIc'),
+    .superRefine((value, ctx) => {
+      const problem = value === '' ? null : icProblem(value)
+      if (problem) ctx.addIssue({ code: 'custom', message: `auth.validation.childIc_${problem}` })
+    }),
   school_name: z.string().min(1, 'auth.validation.required'),
   package_type: z.enum(['one_way', 'return']),
   parent_note: z.string().max(1000).optional(),

@@ -286,6 +286,7 @@ export interface UpdateParentProfileInput {
   address_line1?: string | null
   address_line2?: string | null
   city?: string | null
+  state?: string | null
   postcode?: string | null
   emergency_contact_name?: string | null
   emergency_contact_relationship?: string | null

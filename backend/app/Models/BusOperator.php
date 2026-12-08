@@ -37,6 +37,7 @@ class BusOperator extends Model
         'deposit_enabled',
         'deposit_amount',
         'deposit_note',
+        'terms_enabled',
     ];
 
     /**
@@ -59,6 +60,7 @@ class BusOperator extends Model
         'billplz_sandbox' => 'boolean',
         'deposit_enabled' => 'boolean',
         'deposit_amount' => 'decimal:2',
+        'terms_enabled' => 'boolean',
         'suspended_at' => 'datetime',
     ];
 
@@ -126,6 +128,25 @@ class BusOperator extends Model
             ->unique()
             ->values()
             ->all();
+    }
+
+    /** The latest version of this operator's terms, or null when they are switched off or never written. */
+    public function activeTerms(): ?OperatorTerm
+    {
+        if (! $this->terms_enabled) {
+            return null;
+        }
+
+        return $this->latestTerms();
+    }
+
+    /** The latest version written, even if the terms are switched off (the editor shows it). */
+    public function latestTerms(): ?OperatorTerm
+    {
+        return OperatorTerm::withoutGlobalScopes()
+            ->where('tenant_id', $this->id)
+            ->orderByDesc('version')
+            ->first();
     }
 
     /** A deposit is only asked for when it is switched on, has an amount, and the parent can actually pay online. */

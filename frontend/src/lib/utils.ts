@@ -45,3 +45,12 @@ export function calculateGrade(dateOfBirth: string, language: string): string {
   if (age <= 17) return ms ? `Tingkatan ${age - 12}` : `Form ${age - 12}`
   return ms ? "Tingkatan 5" : "Form 5"
 }
+
+/** "8 Dec 2026" (or "8 Dis 2026" in Malay) from a date or timestamp. */
+export function formatDay(value: string, language: string): string {
+  return new Date(value).toLocaleDateString(language === 'ms' ? 'ms-MY' : 'en-MY', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ProfileNudge } from '@/components/parent/ProfileNudge'
 import { formatAddress, whatsappLink } from '@/lib/contact'
@@ -99,6 +99,8 @@ function ApplicationDeposit({ application }: { application: MyStudentApplication
 export function ParentDashboard() {
   const { t, i18n } = useTranslation()
   const { data } = useMe()
+  // Sent by sign-up when the account was made but the payment page could not be opened.
+  const depositPayFailed = (useLocation().state as { depositPayFailed?: boolean } | null)?.depositPayFailed === true
   const { data: students, isLoading: studentsLoading } = useMyStudents()
   const { data: applications } = useMyStudentApplications()
   const { data: invoices } = useMyInvoices()
@@ -120,6 +122,12 @@ export function ParentDashboard() {
       <h1 className="text-xl font-medium">
         {t('parent.dashboard.welcome', { name: data?.user.name })}
       </h1>
+
+      {depositPayFailed && (
+        <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          {t('parent.dashboard.depositPayFailed')}
+        </p>
+      )}
 
       <ProfileNudge />
 

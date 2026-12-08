@@ -19,8 +19,7 @@ async function registerParentViaUi(page: import('@playwright/test').Page, email:
   }
   await page.click('button:has-text("Next")')
   await page.fill('#phone', '0123456789')
-  await page.click('button:has-text("Next")')
-  await page.click('button:has-text("Next")') // emergency contact is optional
+  await page.click('button:has-text("Next")') // address is optional
   await page.fill('#password', 'password123')
   await page.click('button[type="submit"]:has-text("Register")')
   await expect(page).toHaveURL(/\/parent\/dashboard/)

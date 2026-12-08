@@ -1,5 +1,6 @@
 import { apiClient } from './client'
 import { getCsrfCookie } from './auth'
+import type { TermsSection } from './terms'
 
 export interface TenantInfo {
   company_name: string
@@ -10,6 +11,8 @@ export interface TenantInfo {
   deposit_note: string | null
   /** The schools this operator's routes go to, for the child's school dropdown. */
   schools: string[]
+  /** The operator's own terms to accept while signing up; null when they have none. */
+  terms: { id: number; title: string; sections: TermsSection[] } | null
 }
 
 /** One child being enrolled while registering. */
@@ -32,12 +35,12 @@ export interface RegisterInput {
   address_line1?: string
   address_line2?: string
   city?: string
+  state?: string
   postcode?: string
-  emergency_contact_name?: string
-  emergency_contact_relationship?: string
-  emergency_contact_phone?: string
   password: string
   children: RegisterChild[]
+  /** The version of the terms the parent read and agreed to. */
+  terms_id?: number
 }
 
 export interface RegisterResult {

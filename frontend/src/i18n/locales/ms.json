@@ -181,6 +181,17 @@
     "package": {
       "one_way": "Sehala",
       "return": "Pergi-Balik"
+    },
+    "address": {
+      "postcode": "Poskod",
+      "postcodePlaceholder": "cth. 40000",
+      "state": "Negeri",
+      "selectState": "Pilih negeri",
+      "city": "Bandar",
+      "selectCity": "Pilih bandar",
+      "selectStateFirst": "Pilih negeri dahulu",
+      "otherCity": "Lain-lain (taip sendiri)",
+      "typeCity": "Taip nama bandar anda"
     }
   },
   "language": {
@@ -216,7 +227,8 @@
     "profile": "Profil",
     "track": "Jejak",
     "live": "Langsung",
-    "transitCenters": "Pusat transit & Tambang"
+    "transitCenters": "Pusat transit & Tambang",
+    "settingsTerms": "Terma & persetujuan"
   },
   "marketingNav": {
     "parents": "Untuk Ibu Bapa",
@@ -686,10 +698,10 @@
       "addressLine2": "Alamat baris 2 (pilihan)",
       "city": "Bandar",
       "postcode": "Poskod",
-      "emergencyContact": "Hubungan kecemasan",
-      "emergencyContactName": "Nama hubungan kecemasan",
+      "emergencyContact": "Kenalan kecemasan",
+      "emergencyContactName": "Nama kenalan kecemasan",
       "emergencyContactRelationship": "Hubungan dengan penjaga",
-      "emergencyContactPhone": "Nombor hubungan kecemasan",
+      "emergencyContactPhone": "Nombor kenalan kecemasan",
       "password": "Kata laluan",
       "failed": "Pendaftaran gagal. Semak butiran anda dan cuba lagi.",
       "notFound": "Pautan pendaftaran tidak dijumpai.",
@@ -711,10 +723,11 @@
       "steps": {
         "verify": "Sahkan emel",
         "you": "Tentang anda",
-        "contact": "Hubungan",
+        "contact": "Telefon & alamat",
         "emergency": "Kenalan kecemasan",
         "password": "Kata laluan",
-        "children": "Anak anda"
+        "children": "Anak anda",
+        "agreement": "Perjanjian"
       },
       "haveAccount": "Sudah ada akaun?",
       "logIn": "Log masuk",
@@ -735,7 +748,16 @@
       "childSchool": "Sekolah",
       "childPackage": "Pakej",
       "childIcSummary": "Lahir {{date}} · {{sex}}",
-      "selectSchool": "Pilih sekolah"
+      "selectSchool": "Pilih sekolah",
+      "agreementHint": "Sila baca terma {{company}}, kemudian tandakan kotak untuk teruskan.",
+      "agreementChanged": "Terma baru sahaja dikemas kini. Sila baca semula dan tandakan kotak.",
+      "agreementAccept": "Saya telah membaca dan bersetuju dengan semua terma di atas",
+      "summaryTitle": "Tempahan anda",
+      "depositSummary": "Deposit: {{number}} × RM {{each}} = RM {{total}}",
+      "payNotice": "Anda akan dibawa ke Billplz untuk membayar dengan selamat. Permohonan anda dihantar kepada operator selepas deposit dibayar.",
+      "submitPay": "Daftar dan bayar RM {{amount}}",
+      "accountCreated": "Akaun anda sudah sedia",
+      "openingPayment": "Membuka halaman pembayaran…"
     },
     "operatorSignup": {
       "title": "Sediakan ruang kerja anda",
@@ -795,7 +817,13 @@
     "validation": {
       "required": "Ruangan ini diperlukan",
       "email": "Masukkan alamat e-mel yang sah",
-      "childIc": "Masukkan 12 digit no. IC atau MyKid, cth. 180304-01-1234"
+      "childIc": "Masukkan 12 digit no. IC atau MyKid, cth. 180304-01-1234",
+      "childIc_format": "Masukkan 12 digit no. IC atau MyKid, cth. 180304-01-1234",
+      "childIc_date": "Tarikh lahir dalam IC ini tidak wujud. Sila semak 6 digit pertama.",
+      "childIc_future": "Tarikh lahir dalam IC ini adalah pada masa hadapan. Sila semak 6 digit pertama.",
+      "childIc_too_old": "IC ini memberi umur melebihi 25 tahun. Sila semak 6 digit pertama.",
+      "childIc_place": "Digit ke-7 dan ke-8 IC ini tidak sah. Sila semak nombor tersebut.",
+      "postcode": "Poskod mesti 5 digit"
     },
     "password": {
       "placeholder": "Cipta kata laluan",
@@ -1844,7 +1872,9 @@
       "depositRefundHint": "Permohonan ini telah ditolak. Sila pulangkan deposit kepada ibu bapa (contohnya melalui pindahan bank), kemudian tekan butang di bawah.",
       "depositMarkRefunded": "Saya telah memulangkan deposit",
       "icNumber": "No. IC / MyKid",
-      "gender": "Jantina"
+      "gender": "Jantina",
+      "agreement": "Perjanjian",
+      "agreementAccepted": "Bersetuju dengan \"{{title}}\" (versi {{version}}) pada {{date}}"
     },
     "finances": {
       "title": "Kewangan",
@@ -2102,6 +2132,28 @@
       "approvedDone": "Diluluskan.",
       "sameBusTwice": "Laluan ini sudah membuat bahagian pertama perjalanan ini. Pilih perjalanan bas lain, seperti laluan petang.",
       "pickLaterRun": "Pilih perjalanan bas yang mengambil dari pusat (keluar pada {{time}}). Ia mesti perjalanan berbeza daripada yang di atas."
+    },
+    "terms": {
+      "title": "Terma & persetujuan",
+      "description": "Ibu bapa membaca dan bersetuju dengan ini semasa mendaftar dengan anda, sebelum membayar sebarang deposit.",
+      "enable": "Minta ibu bapa bersetuju dengan terma ini semasa mendaftar",
+      "currentVersion": "Versi semasa: {{version}}, diterbitkan {{date}}",
+      "docTitle": "Nama perjanjian",
+      "docTitlePlaceholder": "cth. Perjanjian Perkhidmatan Ibu Bapa",
+      "sectionsHeading": "Terma",
+      "sectionsHint": "Tulis perjanjian dalam beberapa bahagian. Ibu bapa boleh buka dan tutup setiap bahagian.",
+      "sectionNumber": "Bahagian {{number}}",
+      "sectionTitle": "Tajuk bahagian",
+      "sectionBody": "Teks",
+      "noSections": "Belum ada bahagian.",
+      "addSection": "Tambah bahagian",
+      "removeSection": "Buang bahagian",
+      "moveUp": "Alih ke atas",
+      "moveDown": "Alih ke bawah",
+      "incomplete": "Isi nama, serta tajuk dan teks bagi setiap bahagian, sebelum menghidupkan ini.",
+      "saved": "Disimpan. Pendaftaran baharu akan melihat versi ini.",
+      "save": "Simpan dan terbitkan",
+      "versionNote": "Apabila anda mengubah teks, ia menjadi versi baharu. Ibu bapa yang sudah mendaftar kekal dengan versi yang mereka setujui."
     }
   },
   "parent": {
@@ -2191,7 +2243,8 @@
       "depositError": "Halaman bayaran tidak dapat dibuka. Sila cuba lagi.",
       "deposit_paid": "Deposit RM {{amount}} telah dibayar",
       "deposit_refund_due": "Deposit RM {{amount}} akan dikembalikan oleh pengendali",
-      "deposit_refunded": "Deposit RM {{amount}} telah dikembalikan"
+      "deposit_refunded": "Deposit RM {{amount}} telah dikembalikan",
+      "depositPayFailed": "Akaun anda sudah sedia, tetapi kami tidak dapat membuka halaman pembayaran. Tekan \"Bayar deposit\" di bawah untuk cuba lagi."
     },
     "child": {
       "back": "Kembali ke papan pemuka",
@@ -2317,13 +2370,17 @@
       "tabDetails": "Butiran saya",
       "tabPassword": "Kata laluan",
       "personalDetails": "Butiran peribadi",
-      "contactAddress": "Hubungan dan alamat",
-      "emergencyContact": "Hubungan kecemasan",
-      "emergencyContactName": "Nama hubungan kecemasan",
+      "contactAddress": "Telefon dan alamat",
+      "emergencyContact": "Kenalan kecemasan",
+      "emergencyContactName": "Nama kenalan kecemasan",
       "emergencyContactRelationship": "Hubungan dengan penjaga",
-      "emergencyContactPhone": "Nombor hubungan kecemasan",
+      "emergencyContactPhone": "Nombor kenalan kecemasan",
       "saveChanges": "Simpan perubahan",
       "saveError": "Tidak dapat menyimpan perubahan. Cuba lagi."
+    },
+    "agreement": {
+      "tab": "Perjanjian",
+      "accepted": "Anda bersetuju dengan versi {{version}} pada {{date}}."
     }
   },
   "tracking": {

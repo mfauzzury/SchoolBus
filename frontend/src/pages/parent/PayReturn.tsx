@@ -65,6 +65,7 @@ export function PayReturn() {
   const depositReceipts = current?.deposit_receipts ?? []
   const isDeposit = depositReceipts.length > 0 || pathname.startsWith('/parent/enroll/')
   const backTo = isDeposit ? '/parent/dashboard' : '/parent/invoices'
+  const backLabel = isDeposit ? t('parent.enroll.backToDashboard') : t('parent.pay.backToDashboard')
 
   if (paid) {
     return (
@@ -126,7 +127,7 @@ export function PayReturn() {
             </div>
           )}
           <Link to={backTo} className={buttonVariants({ className: 'mt-2' })}>
-            {t('parent.pay.backToDashboard')}
+            {backLabel}
           </Link>
         </CardContent>
       </Card>
@@ -147,7 +148,7 @@ export function PayReturn() {
               </a>
             )}
             <Link to={backTo} className={cn(buttonVariants({ variant: 'outline' }))}>
-              {t('parent.pay.backToDashboard')}
+              {backLabel}
             </Link>
           </div>
         </CardContent>
@@ -171,7 +172,7 @@ export function PayReturn() {
               {t('parent.pay.return.refresh')}
             </button>
             <Link to={backTo} className={cn(buttonVariants({ variant: 'outline' }))}>
-              {t('parent.pay.backToDashboard')}
+              {backLabel}
             </Link>
           </div>
         </CardContent>
