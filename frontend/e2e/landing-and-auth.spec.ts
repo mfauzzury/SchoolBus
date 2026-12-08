@@ -34,7 +34,7 @@ test.describe('Landing page', () => {
 
   test('resolves a valid operator code and rejects an invalid one', async ({ page }) => {
     await page.goto('/')
-    const otpInput = page.locator('input[data-input-otp]')
+    const otpInput = page.locator('input[data-input-otp]').first() // the one at the top of the page
 
     await otpInput.click({ force: true })
     await page.keyboard.type('99999')

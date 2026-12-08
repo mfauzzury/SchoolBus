@@ -1,4 +1,6 @@
 import { useBrand } from '@/hooks/useBrand'
+import { DEFAULT_BRAND } from '@/api/brand'
+import logoSvg from '@/assets/brand/logo.svg?raw'
 import { cn } from '@/lib/utils'
 import type { Brand } from '@/api/brand'
 
@@ -45,6 +47,19 @@ export function BrandLogo({
 
   if (src) {
     return <img src={src} alt={brand.name} className={cn('h-7 w-auto max-w-48 object-contain', className)} />
+  }
+
+  // The platform's own logo, drawn inline so its lettering follows the theme colour (white in dark mode).
+  // Only while the brand is still the built-in one: a renamed brand without a logo must not show this one.
+  if (brand.name === DEFAULT_BRAND.name) {
+    return (
+      <span
+        role="img"
+        aria-label={brand.name}
+        className={cn('inline-flex h-11 shrink-0 items-center [&>svg]:h-full [&>svg]:w-auto', className)}
+        dangerouslySetInnerHTML={{ __html: logoSvg }}
+      />
+    )
   }
 
   const domain = accentDomain && brand.name.endsWith('.my')

@@ -116,7 +116,9 @@ export function OperatorSignup() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>{t('auth.operatorSignup.title')}</CardTitle>
+        <CardTitle>
+          <h1>{t('auth.operatorSignup.title')}</h1>
+        </CardTitle>
         <CardDescription>{t('auth.operatorSignup.description')}</CardDescription>
 
         <WizardProgress

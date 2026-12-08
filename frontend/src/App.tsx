@@ -7,6 +7,8 @@ import { ParentLayout } from '@/layouts/ParentLayout'
 import { SaasAdminLayout } from '@/layouts/SaasAdminLayout'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { BrandHead } from '@/hooks/useBrand'
+import { RouteSeo } from '@/components/RouteSeo'
+import { LocaleByUrl } from '@/components/LocaleByUrl'
 import { FEATURES } from '@/lib/features'
 import { Landing } from '@/pages/Landing'
 import { Operators } from '@/pages/Operators'
@@ -74,6 +76,8 @@ function App() {
   return (
     <BrowserRouter>
       <BrandHead />
+      <LocaleByUrl />
+      <RouteSeo />
       <Routes>
         <Route element={<MarketingLayout />}>
           <Route path="/" element={<Landing />} />
@@ -82,6 +86,13 @@ function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
+          {/* The same pages in Malay: the /ms address decides the language (see LocaleByUrl). */}
+          <Route path="/ms" element={<Landing />} />
+          <Route path="/ms/operators" element={<Operators />} />
+          <Route path="/ms/about" element={<About />} />
+          <Route path="/ms/contact" element={<Contact />} />
+          <Route path="/ms/terms" element={<Terms />} />
+          <Route path="/ms/privacy" element={<Privacy />} />
         </Route>
 
         <Route element={<AuthLayout />}>
@@ -89,6 +100,7 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="/signup" element={<OperatorSignup />} />
+          <Route path="/ms/signup" element={<OperatorSignup />} />
           <Route path="/register/:code" element={<Register />} />
         </Route>
 

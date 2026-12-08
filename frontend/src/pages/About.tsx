@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRight } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useLocalePath } from '@/lib/locale'
 
 const values = ['transparency', 'simplicity', 'fairBilling'] as const
 
 export function About() {
   const { t } = useTranslation()
+  const lp = useLocalePath()
 
   return (
     <div className="mx-auto max-w-content px-4 lg:px-8">
@@ -42,11 +44,11 @@ export function About() {
       </section>
 
       <section className="flex flex-wrap items-center gap-3 border-t py-12">
-        <Link to="/operators" className={buttonVariants({ size: 'lg' })}>
+        <Link to={lp('/operators')} className={buttonVariants({ size: 'lg' })}>
           {t('about.ctaOperators')}
           <ArrowRight />
         </Link>
-        <Link to="/" className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}>
+        <Link to={lp('/')} className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}>
           {t('about.ctaParents')}
         </Link>
       </section>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://bassekolah.my/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bassekolah.my/"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://bassekolah.my/ms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bassekolah.my/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://bassekolah.my/ms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bassekolah.my/"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://bassekolah.my/ms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bassekolah.my/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://bassekolah.my/operators</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bassekolah.my/operators"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://bassekolah.my/ms/operators"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bassekolah.my/operators"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bassekolah.my/ms/operators</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bassekolah.my/operators"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://bassekolah.my/ms/operators"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bassekolah.my/operators"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bassekolah.my/signup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bassekolah.my/signup"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://bassekolah.my/ms/signup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bassekolah.my/signup"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bassekolah.my/ms/signup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bassekolah.my/signup"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://bassekolah.my/ms/signup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bassekolah.my/signup"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bassekolah.my/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bassekolah.my/about"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://bassekolah.my/ms/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bassekolah.my/about"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://bassekolah.my/ms/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bassekolah.my/about"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://bassekolah.my/ms/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bassekolah.my/about"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://bassekolah.my/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bassekolah.my/contact"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://bassekolah.my/ms/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bassekolah.my/contact"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://bassekolah.my/ms/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bassekolah.my/contact"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://bassekolah.my/ms/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bassekolah.my/contact"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://bassekolah.my/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bassekolah.my/terms"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://bassekolah.my/ms/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bassekolah.my/terms"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://bassekolah.my/ms/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bassekolah.my/terms"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://bassekolah.my/ms/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bassekolah.my/terms"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://bassekolah.my/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bassekolah.my/privacy"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://bassekolah.my/ms/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bassekolah.my/privacy"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://bassekolah.my/ms/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bassekolah.my/privacy"/>
+    <xhtml:link rel="alternate" hreflang="ms" href="https://bassekolah.my/ms/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bassekolah.my/privacy"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+</urlset>

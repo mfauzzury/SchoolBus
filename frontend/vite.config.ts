@@ -28,7 +28,7 @@ export default defineConfig({
       manifest: {
         name: 'BasSekolah.my',
         short_name: 'BasSekolah',
-        description: "Track your child's school bus, pay bills, and manage enrollment.",
+        description: 'School bus sign-up, monthly fees, online payment and receipts.',
         theme_color: '#ffce1b',
         background_color: '#ffffff',
         display: 'standalone',

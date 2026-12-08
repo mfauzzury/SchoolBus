@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
 import { QRCodeCanvas } from 'qrcode.react'
-import { Check, Copy, Download, Link2, MessageCircle } from 'lucide-react'
+import { Check, Copy, Download, Link2, MessageCircle, Printer } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { printPoster } from '@/lib/poster'
 import { cn } from '@/lib/utils'
 
 interface Props {
@@ -33,6 +34,21 @@ export function RegistrationShareCard({ operatorCode, companyName }: Props) {
     a.href = canvas.toDataURL('image/png')
     a.download = `registration-qr-${operatorCode}.png`
     a.click()
+  }
+
+  const print = () => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    printPoster({
+      company: companyName,
+      title: t('operator.dashboard.share.posterTitle'),
+      scan: t('operator.dashboard.share.posterScan'),
+      orVisit: t('operator.dashboard.share.posterVisit'),
+      link,
+      idLabel: t('operator.dashboard.share.posterId'),
+      code: operatorCode,
+      qrDataUrl: canvas.toDataURL('image/png'),
+    })
   }
 
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(
@@ -105,6 +121,10 @@ export function RegistrationShareCard({ operatorCode, companyName }: Props) {
           <Button variant="outline" size="sm" onClick={downloadQr}>
             <Download />
             {t('operator.dashboard.share.downloadQr')}
+          </Button>
+          <Button variant="outline" size="sm" onClick={print}>
+            <Printer />
+            {t('operator.dashboard.share.printPoster')}
           </Button>
         </section>
       </CardContent>

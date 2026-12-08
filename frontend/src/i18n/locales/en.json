@@ -337,20 +337,21 @@
   },
   "landing": {
     "eyebrow": "For parents of Malaysian schoolchildren",
-    "headline": "Know exactly which bus your child is on.",
-    "subheadline": "Apply to your child's bus operator in minutes, then see the exact bus, driver, and stop they're assigned to. Pay online and get a receipt every month.",
+    "headline": "School bus sign-up and fees, all in one place.",
+    "subheadline": "Apply to your child's bus operator in minutes. Get a clear bill every month, pay online and download your receipt. No cash, no paperwork.",
     "seeHowItWorks": "See how it works",
     "images": {
-      "hero": "Primary school pupils in uniform laughing together on their school field in Sabah",
       "van": "A yellow BAS SEKOLAH school van parked by the roadside in Petaling Jaya",
-      "pupils": "Schoolchildren in uniform holding hands and walking together through a school courtyard"
+      "pupils": "Schoolchildren in uniform holding hands and walking together through a school courtyard",
+      "billScreen": "A phone showing a monthly school bus bill with the amount due",
+      "receiptScreen": "A phone showing a payment received message with a receipt for each child"
     },
     "photoCredits": "Photos via Wikimedia Commons:",
     "capabilities": {
-      "bilingual": "EN / BM interface",
-      "transparency": "See your child's bus, driver & stop",
+      "transparency": "A clear monthly bill for every child",
       "discounts": "Auto sibling & term discounts",
-      "receipts": "Instant PDF receipts"
+      "receipts": "Instant PDF receipts",
+      "online": "Pay online, any time"
     },
     "journeyTag": "The journey",
     "journeyTitle": "Four steps, start to finish",
@@ -362,11 +363,11 @@
       },
       "apply": {
         "title": "Apply in minutes",
-        "body": "Your child's name, date of birth, school, and package. That's it — no route or fee to figure out yourself."
+        "body": "Your child's name, IC number, school and package. If your operator asks for a booking deposit, you pay it online right away. No route or fee to figure out yourself."
       },
       "approved": {
-        "title": "Approved, and you'll see everything",
-        "body": "Once your operator approves your application, you'll see the exact bus, driver, conductor, and pickup stop assigned to your child."
+        "title": "Approved, and your bill is ready",
+        "body": "Once your operator approves your application, your child is placed on a route and the first monthly bill is made for you automatically."
       },
       "pay": {
         "title": "Pay monthly, done",
@@ -416,12 +417,20 @@
       "security": {
         "question": "Is my data secure?",
         "answer": "Each operator's data is fully isolated on BasSekolah.my — your information is only ever visible to your own bus operator and platform administrators."
+      },
+      "deposit": {
+        "question": "What is the booking deposit?",
+        "answer": "Some operators ask for a small deposit when you register your child. You pay it online right after you register, and a receipt is emailed to you. If your application is not accepted, the operator refunds the deposit."
+      },
+      "prepare": {
+        "question": "What do I need to register?",
+        "answer": "Your child's name, IC or MyKid number and school, plus your phone number and an email address. Some operators also ask you to read and accept their terms before you continue."
       }
     }
   },
   "operatorsPage": {
     "eyebrow": "For Malaysian school bus operators",
-    "headline": "Run the route. Skip the spreadsheet.",
+    "headline": "Run your school bus business. Skip the spreadsheet.",
     "subheadline": "Fleet, enrollment, and monthly billing in one workspace — approve applications, assign routes, and let billing run itself.",
     "seeHowItWorks": "See how it works",
     "images": {
@@ -546,14 +555,11 @@
       },
       "pro": {
         "planName": "Pro plan",
-        "tagline": "For operators ready to automate collections and go live with GPS.",
+        "tagline": "For operators ready to automate collections and reminders.",
         "features": {
           "perTransaction": "RM1 per transaction — payment gateway fee",
           "platformFee": "1% per transaction — platform fee",
-          "reminders": "Automated billing reminders via WhatsApp & email",
-          "driverApp": "Driver app for live GPS tracking",
-          "liveTracking": "Live bus location & ETA for parents",
-          "boardingAlerts": "Boarding & alighting notifications for parents"
+          "reminders": "Automated billing reminders via WhatsApp & email"
         }
       }
     },
@@ -1649,7 +1655,12 @@
         "whatsapp": "Share on WhatsApp",
         "downloadQr": "Download QR",
         "qrAlt": "QR code for your registration link",
-        "message": "Register your child for {{company}}'s school bus service here: {{link}}"
+        "message": "Register your child for {{company}}'s school bus service here: {{link}}",
+        "printPoster": "Print poster",
+        "posterTitle": "Register your child for our school bus",
+        "posterScan": "Scan with your phone camera to register",
+        "posterVisit": "Or open this link",
+        "posterId": "Operator ID"
       },
       "charts": {
         "collectionsTitle": "Collections by month",
@@ -2461,5 +2472,35 @@
     },
     "paidSoFar": "Paid so far",
     "balance": "Balance due"
+  },
+  "seo": {
+    "landing": {
+      "title": "School Bus Sign-up & Online Fee Payment | {{brand}}",
+      "description": "Register your child with your school bus operator, get a clear monthly bill, pay online and download receipts. Simple school bus fees for Malaysian parents."
+    },
+    "operators": {
+      "title": "School Bus Management Software for Operators | {{brand}}",
+      "description": "Run your school bus business online: parent sign-ups, automatic monthly billing, online payments, receipts and collections in one system built for Malaysian operators."
+    },
+    "about": {
+      "title": "About {{brand}} | Built for the School Run",
+      "description": "{{brand}} brings fleet management, enrollment and automatic monthly billing into one bilingual workspace for Malaysian school bus operators and parents."
+    },
+    "contact": {
+      "title": "Contact {{brand}} | Questions about School Bus Billing",
+      "description": "Questions about setting up your fleet, an application or a bill? Email the {{brand}} team. We usually reply within one business day."
+    },
+    "terms": {
+      "title": "Terms of Service | {{brand}}",
+      "description": "The terms for using {{brand}} as a parent or a school bus operator."
+    },
+    "privacy": {
+      "title": "Privacy Policy | {{brand}}",
+      "description": "How {{brand}} collects, uses and protects the personal data of parents, children and operators."
+    },
+    "signup": {
+      "title": "Start Free: School Bus Operator Sign-up | {{brand}}",
+      "description": "Create your operator account in minutes and start taking parent applications, billing and online payments for your school bus business."
+    }
   }
 }

@@ -336,20 +336,21 @@
   },
   "landing": {
     "eyebrow": "Untuk ibu bapa pelajar sekolah di Malaysia",
-    "headline": "Tahu dengan tepat bas mana anak anda naiki.",
-    "subheadline": "Mohon kepada pengendali bas anak anda dalam beberapa minit, kemudian lihat dengan tepat bas, pemandu, dan perhentian yang ditetapkan. Bayar dalam talian dan dapatkan resit setiap bulan.",
+    "headline": "Pendaftaran dan yuran bas sekolah, semuanya di satu tempat.",
+    "subheadline": "Mohon kepada pengendali bas anak anda dalam beberapa minit. Terima bil yang jelas setiap bulan, bayar dalam talian dan muat turun resit anda. Tiada tunai, tiada kertas.",
     "seeHowItWorks": "Lihat cara ia berfungsi",
     "images": {
-      "hero": "Murid sekolah rendah berpakaian seragam ketawa bersama di padang sekolah mereka di Sabah",
       "van": "Van sekolah kuning \"BAS SEKOLAH\" diparkir di tepi jalan di Petaling Jaya",
-      "pupils": "Murid berpakaian seragam berpegangan tangan berjalan bersama melalui halaman sekolah"
+      "pupils": "Murid berpakaian seragam berpegangan tangan berjalan bersama melalui halaman sekolah",
+      "billScreen": "Telefon menunjukkan bil bulanan bas sekolah dengan jumlah yang perlu dibayar",
+      "receiptScreen": "Telefon menunjukkan mesej bayaran diterima dengan resit untuk setiap anak"
     },
     "photoCredits": "Foto melalui Wikimedia Commons:",
     "capabilities": {
-      "bilingual": "Antara muka EN / BM",
-      "transparency": "Lihat bas, pemandu & perhentian anak anda",
+      "transparency": "Bil bulanan yang jelas untuk setiap anak",
       "discounts": "Diskaun adik-beradik & tempoh automatik",
-      "receipts": "Resit PDF segera"
+      "receipts": "Resit PDF segera",
+      "online": "Bayar dalam talian, bila-bila masa"
     },
     "journeyTag": "Perjalanannya",
     "journeyTitle": "Empat langkah, dari mula hingga akhir",
@@ -361,11 +362,11 @@
       },
       "apply": {
         "title": "Mohon dalam beberapa minit",
-        "body": "Nama anak, tarikh lahir, sekolah, dan pakej. Itu sahaja — tiada laluan atau yuran perlu difikirkan sendiri."
+        "body": "Nama anak, nombor IC, sekolah dan pakej. Jika pengendali anda meminta deposit tempahan, anda membayarnya dalam talian serta-merta. Tiada laluan atau yuran perlu difikirkan sendiri."
       },
       "approved": {
-        "title": "Diluluskan, dan anda akan lihat semuanya",
-        "body": "Sebaik sahaja pengendali anda meluluskan permohonan, anda akan lihat dengan tepat bas, pemandu, konduktor, dan perhentian jemputan yang ditetapkan untuk anak anda."
+        "title": "Diluluskan, dan bil anda sudah sedia",
+        "body": "Sebaik sahaja pengendali anda meluluskan permohonan, anak anda diletakkan pada satu laluan dan bil bulanan pertama dibuat untuk anda secara automatik."
       },
       "pay": {
         "title": "Bayar bulanan, selesai",
@@ -415,12 +416,20 @@
       "security": {
         "question": "Adakah data saya selamat?",
         "answer": "Data setiap pengendali diasingkan sepenuhnya di BasSekolah.my — maklumat anda hanya boleh dilihat oleh pengendali bas anda sendiri dan pentadbir platform."
+      },
+      "deposit": {
+        "question": "Apakah deposit tempahan?",
+        "answer": "Sesetengah pengendali meminta deposit kecil semasa anda mendaftarkan anak. Anda membayarnya dalam talian sebaik sahaja mendaftar, dan resit dihantar ke e-mel anda. Jika permohonan tidak diterima, pengendali akan memulangkan deposit tersebut."
+      },
+      "prepare": {
+        "question": "Apa yang perlu saya sediakan untuk mendaftar?",
+        "answer": "Nama anak, nombor IC atau MyKid dan sekolahnya, serta nombor telefon dan alamat e-mel anda. Sesetengah pengendali juga meminta anda membaca dan bersetuju dengan terma mereka sebelum meneruskan."
       }
     }
   },
   "operatorsPage": {
     "eyebrow": "Untuk pengendali bas sekolah Malaysia",
-    "headline": "Urus laluan. Lupakan helaian Excel.",
+    "headline": "Urus perniagaan bas sekolah anda. Lupakan helaian Excel.",
     "subheadline": "Armada, pendaftaran, dan bil bulanan dalam satu ruang kerja — luluskan permohonan, tetapkan laluan, dan biarkan bil berjalan sendiri.",
     "seeHowItWorks": "Lihat cara ia berfungsi",
     "images": {
@@ -545,14 +554,11 @@
       },
       "pro": {
         "planName": "Pelan Pro",
-        "tagline": "Untuk pengendali yang bersedia mengautomasikan kutipan dan menggunakan GPS.",
+        "tagline": "Untuk pengendali yang bersedia mengautomasikan kutipan dan peringatan.",
         "features": {
           "perTransaction": "RM1 setiap transaksi — yuran gerbang pembayaran",
           "platformFee": "1% setiap transaksi — yuran platform",
-          "reminders": "Peringatan bil automatik melalui WhatsApp & e-mel",
-          "driverApp": "Aplikasi pemandu untuk penjejakan GPS langsung",
-          "liveTracking": "Lokasi bas langsung & anggaran masa tiba untuk ibu bapa",
-          "boardingAlerts": "Notifikasi menaiki & turun bas untuk ibu bapa"
+          "reminders": "Peringatan bil automatik melalui WhatsApp & e-mel"
         }
       }
     },
@@ -1646,7 +1652,12 @@
         "whatsapp": "Kongsi di WhatsApp",
         "downloadQr": "Muat turun QR",
         "qrAlt": "Kod QR untuk pautan pendaftaran anda",
-        "message": "Daftarkan anak anda untuk perkhidmatan bas sekolah {{company}} di sini: {{link}}"
+        "message": "Daftarkan anak anda untuk perkhidmatan bas sekolah {{company}} di sini: {{link}}",
+        "printPoster": "Cetak poster",
+        "posterTitle": "Daftarkan anak anda untuk bas sekolah kami",
+        "posterScan": "Imbas dengan kamera telefon untuk mendaftar",
+        "posterVisit": "Atau buka pautan ini",
+        "posterId": "ID Pengendali"
       },
       "charts": {
         "collectionsTitle": "Kutipan mengikut bulan",
@@ -2456,5 +2467,35 @@
     },
     "paidSoFar": "Sudah dibayar",
     "balance": "Baki perlu dibayar"
+  },
+  "seo": {
+    "landing": {
+      "title": "Daftar Bas Sekolah & Bayar Yuran Dalam Talian | {{brand}}",
+      "description": "Daftar anak anda dengan pengendali bas sekolah, terima bil bulanan yang jelas, bayar dalam talian dan muat turun resit. Yuran bas sekolah yang mudah untuk ibu bapa di Malaysia."
+    },
+    "operators": {
+      "title": "Sistem Pengurusan Bas Sekolah untuk Pengendali | {{brand}}",
+      "description": "Uruskan perniagaan bas sekolah anda dalam talian: pendaftaran ibu bapa, bil bulanan automatik, bayaran dalam talian, resit dan kutipan dalam satu sistem untuk pengendali di Malaysia."
+    },
+    "about": {
+      "title": "Tentang {{brand}} | Dibina untuk Perjalanan ke Sekolah",
+      "description": "{{brand}} menggabungkan pengurusan armada, pendaftaran dan bil bulanan automatik dalam satu ruang kerja dwibahasa untuk pengendali bas sekolah dan ibu bapa di Malaysia."
+    },
+    "contact": {
+      "title": "Hubungi {{brand}} | Soalan tentang Bil Bas Sekolah",
+      "description": "Ada soalan tentang menyediakan armada, permohonan atau bil? E-mel pasukan {{brand}}. Kami biasanya membalas dalam masa satu hari bekerja."
+    },
+    "terms": {
+      "title": "Terma Perkhidmatan | {{brand}}",
+      "description": "Terma menggunakan {{brand}} sebagai ibu bapa atau pengendali bas sekolah."
+    },
+    "privacy": {
+      "title": "Dasar Privasi | {{brand}}",
+      "description": "Cara {{brand}} mengumpul, menggunakan dan melindungi data peribadi ibu bapa, kanak-kanak dan pengendali."
+    },
+    "signup": {
+      "title": "Mula Percuma: Daftar Pengendali Bas Sekolah | {{brand}}",
+      "description": "Cipta akaun pengendali dalam beberapa minit dan mula menerima permohonan ibu bapa, bil dan bayaran dalam talian untuk perniagaan bas sekolah anda."
+    }
   }
 }
