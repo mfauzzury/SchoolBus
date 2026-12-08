@@ -159,9 +159,16 @@ function ChildApplicationsTab() {
                       </TableCell>
                       <TableCell>{application.created_at.slice(0, 10)}</TableCell>
                       <TableCell>
-                        <Badge variant={statusVariant[application.status]}>
-                          {t(`operator.applications.status${application.status.charAt(0).toUpperCase()}${application.status.slice(1)}`)}
-                        </Badge>
+                        <div className="flex flex-col items-start gap-1">
+                          <Badge variant={statusVariant[application.status]}>
+                            {t(`operator.applications.status${application.status.charAt(0).toUpperCase()}${application.status.slice(1)}`)}
+                          </Badge>
+                          {application.deposit_status && (
+                            <span className="text-xs text-muted-foreground">
+                              {t(`operator.applications.deposit_${application.deposit_status}`)}
+                            </span>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell className="text-right">
                         <Link

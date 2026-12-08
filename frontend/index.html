@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/icons/favicon-32.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -9,7 +10,45 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="BasSekolah" />
-    <title>BasSekolah.my</title>
+    <title>School Bus Sign-up &amp; Online Fee Payment | BasSekolah.my</title>
+    <meta
+      name="description"
+      content="Register your child with your school bus operator, get a clear monthly bill, pay online and download receipts. Simple school bus fees for Malaysian parents."
+    />
+    <meta name="robots" content="index, follow" />
+    <!-- Link previews (WhatsApp, Facebook) read these without running any script, so they are site-wide. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BasSekolah.my" />
+    <meta property="og:title" content="School Bus Sign-up &amp; Online Fee Payment | BasSekolah.my" />
+    <meta
+      property="og:description"
+      content="Register your child with your school bus operator, get a clear monthly bill, pay online and download receipts."
+    />
+    <meta property="og:image" content="https://bassekolah.my/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://bassekolah.my/og-image.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "BasSekolah.my",
+            "url": "https://bassekolah.my",
+            "logo": "https://bassekolah.my/icons/icon-512.png",
+            "areaServed": "MY"
+          },
+          {
+            "@type": "WebSite",
+            "name": "BasSekolah.my",
+            "url": "https://bassekolah.my",
+            "inLanguage": ["en", "ms"]
+          }
+        ]
+      }
+    </script>
     <script>
       // Applied synchronously, before first paint, so the page never flashes
       // the wrong theme. useTheme() (src/hooks/useTheme.ts) takes over from
@@ -28,6 +67,18 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>BasSekolah.my: school bus sign-up and fees / Daftar bas sekolah dan bayar yuran</h1>
+      <p>
+        Parents register their child with a school bus operator, get a clear monthly bill, pay online and download
+        receipts. Bus operators run sign-ups, billing and collections in one system. Please turn on JavaScript to use
+        BasSekolah.my.
+      </p>
+      <p>
+        <a href="/operators">For school bus operators / Untuk pengendali bas sekolah</a> ·
+        <a href="/about">About</a> · <a href="/contact">Contact</a>
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

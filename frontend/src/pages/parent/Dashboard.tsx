@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ProfileNudge } from '@/components/parent/ProfileNudge'
 import { formatAddress, whatsappLink } from '@/lib/contact'
@@ -29,10 +29,15 @@ import {
 import { Pagination } from '@/components/ui/pagination'
 import { useMe } from '@/hooks/useAuth'
 import { usePagination } from '@/hooks/usePagination'
-import { useMyInvoices, useMyStudentApplications, useMyStudents } from '@/hooks/useParentPortal'
+import {
+  useMyInvoices,
+  useMyStudentApplications,
+  useMyStudents,
+  useStartDepositPayment,
+} from '@/hooks/useParentPortal'
 import { useParentTrips } from '@/hooks/useTracking'
 import { calculateGrade, cn, formatMoney, invoiceBalance, isInvoiceOverdue } from '@/lib/utils'
-import type { Student } from '@/api/parentPortal'
+import { depositReceiptUrl, type MyStudentApplication, type Student } from '@/api/parentPortal'
 import { FEATURES } from '@/lib/features'
 
 const enrollmentStatusVariant: Record<'active' | 'suspended' | 'withdrawn', 'success' | 'outline' | 'destructive'> = {
@@ -46,9 +51,56 @@ const applicationStatusVariant: Record<'pending' | 'rejected', 'info' | 'destruc
   rejected: 'destructive',
 }
 
+/** The deposit line under an application's status: pay it, or see what happened to it. */
+function ApplicationDeposit({ application }: { application: MyStudentApplication }) {
+  const { t } = useTranslation()
+  const startDeposit = useStartDepositPayment()
+
+  if (!application.deposit_status) return null
+  const amount = formatMoney(application.deposit_amount ?? 0)
+
+  if (application.deposit_status === 'unpaid') {
+    return (
+      <div className="flex flex-col items-start gap-1">
+        <span className="text-sm text-muted-foreground">
+          {t('parent.dashboard.depositWaiting', { amount })}
+        </span>
+        <Button
+          size="sm"
+          disabled={startDeposit.isPending}
+          onClick={() =>
+            startDeposit.mutate([application.id], { onSuccess: ({ url }) => window.location.assign(url) })
+          }
+        >
+          {t('parent.dashboard.payDeposit')}
+        </Button>
+        {startDeposit.isError && (
+          <span className="text-sm text-destructive">{t('parent.dashboard.depositError')}</span>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-1 text-sm text-muted-foreground">
+      <span>{t(`parent.dashboard.deposit_${application.deposit_status}`, { amount })}</span>
+      {application.deposit_receipt_number && (
+        <a
+          href={depositReceiptUrl(application.id)}
+          className="underline underline-offset-2 hover:text-primary"
+        >
+          {t('common.downloadReceipt')} ({application.deposit_receipt_number})
+        </a>
+      )}
+    </div>
+  )
+}
+
 export function ParentDashboard() {
   const { t, i18n } = useTranslation()
   const { data } = useMe()
+  // Sent by sign-up when the account was made but the payment page could not be opened.
+  const depositPayFailed = (useLocation().state as { depositPayFailed?: boolean } | null)?.depositPayFailed === true
   const { data: students, isLoading: studentsLoading } = useMyStudents()
   const { data: applications } = useMyStudentApplications()
   const { data: invoices } = useMyInvoices()
@@ -70,6 +122,12 @@ export function ParentDashboard() {
       <h1 className="text-xl font-medium">
         {t('parent.dashboard.welcome', { name: data?.user.name })}
       </h1>
+
+      {depositPayFailed && (
+        <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          {t('parent.dashboard.depositPayFailed')}
+        </p>
+      )}
 
       <ProfileNudge />
 
@@ -341,6 +399,7 @@ export function ParentDashboard() {
                             {application.rejection_reason}
                           </span>
                         )}
+                        <ApplicationDeposit application={application} />
                       </div>
                     </TableCell>
                   </TableRow>

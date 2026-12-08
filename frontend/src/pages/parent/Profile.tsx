@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { AddressPlaceFields } from '@/components/AddressPlaceFields'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Select,
@@ -18,6 +19,8 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { AvatarUpload } from '@/components/AvatarUpload'
 import { AboutYouCard } from '@/components/parent/AboutYouCard'
+import { AgreementCard } from '@/components/parent/AgreementCard'
+import { useMyTermsAcceptance } from '@/hooks/useTerms'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { FieldError } from '@/components/FieldError'
 import { PasswordInput } from '@/components/PasswordInput'
@@ -46,7 +49,7 @@ const passwordSchema = z
 
 type PasswordForm = z.infer<typeof passwordSchema>
 
-type ProfileTab = 'details' | 'about' | 'password' | 'preferences'
+type ProfileTab = 'details' | 'about' | 'password' | 'preferences' | 'agreement'
 
 function ChangePasswordCard() {
   const { t } = useTranslation()
@@ -120,13 +123,13 @@ const profileSchema = z.object({
   full_name: z.string().min(1),
   relationship: z.enum(['father', 'mother', 'guardian']).optional(),
   gender: z.enum(['male', 'female']).optional(),
-  ic_number: z.string().min(1),
   phone: z.string().min(1),
   email: z.string().email(),
   address_line1: z.string().optional(),
   address_line2: z.string().optional(),
   city: z.string().optional(),
-  postcode: z.string().optional(),
+  state: z.string().optional(),
+  postcode: z.string().refine((v) => v === '' || /^\d{5}$/.test(v), 'auth.validation.postcode').optional(),
   emergency_contact_name: z.string().optional(),
   emergency_contact_relationship: z.string().optional(),
   emergency_contact_phone: z.string().optional(),
@@ -139,12 +142,12 @@ function toFormValues(profile?: ParentProfile | null): ProfileForm {
     full_name: profile?.full_name ?? '',
     relationship: profile?.relationship ?? undefined,
     gender: profile?.gender ?? undefined,
-    ic_number: profile?.ic_number ?? '',
     phone: profile?.phone ?? '',
     email: profile?.email ?? '',
     address_line1: profile?.address_line1 ?? '',
     address_line2: profile?.address_line2 ?? '',
     city: profile?.city ?? '',
+    state: profile?.state ?? '',
     postcode: profile?.postcode ?? '',
     emergency_contact_name: profile?.emergency_contact_name ?? '',
     emergency_contact_relationship: profile?.emergency_contact_relationship ?? '',
@@ -179,18 +182,21 @@ export function ParentProfilePage() {
 
   const relationship = watch('relationship')
   const gender = watch('gender')
+  const postcode = watch('postcode')
+  const addressState = watch('state')
+  const city = watch('city')
 
   const onSubmit = (values: ProfileForm) => {
     updateProfile.mutate({
       full_name: values.full_name,
       relationship: values.relationship ?? null,
       gender: values.gender ?? null,
-      ic_number: values.ic_number,
       phone: values.phone,
       email: values.email,
       address_line1: values.address_line1 || null,
       address_line2: values.address_line2 || null,
       city: values.city || null,
+      state: values.state || null,
       postcode: values.postcode || null,
       emergency_contact_name: values.emergency_contact_name || null,
       emergency_contact_relationship: values.emergency_contact_relationship || null,
@@ -200,11 +206,14 @@ export function ParentProfilePage() {
 
   const displayName = data?.parentProfile?.full_name ?? data?.user.name ?? ''
 
+  const { data: acceptance } = useMyTermsAcceptance()
   const tabs: { value: ProfileTab; label: string }[] = [
     { value: 'details', label: t('parent.profile.tabDetails') },
     { value: 'about', label: t('parent.about.tab') },
     { value: 'password', label: t('parent.profile.tabPassword') },
     { value: 'preferences', label: t('parent.profile.preferences') },
+    // Only for parents who accepted an agreement when they signed up.
+    ...(acceptance ? [{ value: 'agreement' as const, label: t('parent.agreement.tab') }] : []),
   ]
 
   return (
@@ -237,11 +246,6 @@ export function ParentProfilePage() {
                   <Label htmlFor="full_name">{t('parent.profile.fullName')}</Label>
                   <Input id="full_name" {...register('full_name')} />
                   {errors.full_name && <p className="text-sm text-destructive">{errors.full_name.message}</p>}
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="ic_number">{t('parent.profile.icNumber')}</Label>
-                  <Input id="ic_number" {...register('ic_number')} />
-                  {errors.ic_number && <p className="text-sm text-destructive">{errors.ic_number.message}</p>}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label>{t('parent.profile.relationship')}</Label>
@@ -345,16 +349,16 @@ export function ParentProfilePage() {
                   <Label htmlFor="address_line2">{t('parent.profile.addressLine2')}</Label>
                   <Input id="address_line2" {...register('address_line2')} />
                 </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="postcode">{t('parent.profile.postcode')}</Label>
-                    <Input id="postcode" {...register('postcode')} />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="city">{t('parent.profile.city')}</Label>
-                    <Input id="city" {...register('city')} />
-                  </div>
-                </div>
+                <AddressPlaceFields
+                  idPrefix="profile_"
+                  value={{ postcode: postcode ?? '', state: addressState ?? '', city: city ?? '' }}
+                  postcodeError={errors.postcode?.message}
+                  onChange={(change) => {
+                    if (change.postcode !== undefined) setValue('postcode', change.postcode, { shouldDirty: true })
+                    if (change.state !== undefined) setValue('state', change.state, { shouldDirty: true })
+                    if (change.city !== undefined) setValue('city', change.city, { shouldDirty: true })
+                  }}
+                />
               </CardContent>
             </Card>
           </div>
@@ -379,6 +383,10 @@ export function ParentProfilePage() {
 
       <div className={cn('max-w-lg', tab !== 'password' && 'hidden')}>
         <ChangePasswordCard />
+      </div>
+
+      <div className={cn(tab !== 'agreement' && 'hidden')}>
+        <AgreementCard />
       </div>
 
       <Card className={cn('max-w-lg', tab !== 'preferences' && 'hidden')}>

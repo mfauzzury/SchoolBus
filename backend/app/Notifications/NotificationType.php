@@ -13,6 +13,8 @@ final class NotificationType
 
     public const PAYMENT_RECEIVED = 'payment_received';
 
+    public const DEPOSIT_RECEIVED = 'deposit_received';
+
     public const REMINDER_DUE_SOON = 'reminder_due_soon';
 
     public const REMINDER_OVERDUE = 'reminder_overdue';
@@ -33,6 +35,7 @@ final class NotificationType
         return [
             self::BILL_ISSUED => ['audience' => 'parent', 'daytime_only' => true],
             self::PAYMENT_RECEIVED => ['audience' => 'parent', 'daytime_only' => true],
+            self::DEPOSIT_RECEIVED => ['audience' => 'parent', 'daytime_only' => true],
             self::REMINDER_DUE_SOON => ['audience' => 'parent', 'daytime_only' => true],
             self::REMINDER_OVERDUE => ['audience' => 'parent', 'daytime_only' => true],
             self::APPLICATION_DECIDED => ['audience' => 'parent', 'daytime_only' => true],

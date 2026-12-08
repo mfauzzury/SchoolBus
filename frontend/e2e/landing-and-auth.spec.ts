@@ -5,11 +5,21 @@ async function registerParentViaUi(page: import('@playwright/test').Page, email:
   await page.goto('/register/10000')
   await verifyEmailViaUi(page, email) // step 1: prove the email with a code
   await page.fill('#full_name', 'E2E Parent')
-  await page.fill('#ic_number', '900101-01-9999')
+  await page.click('button:has-text("Next")')
+  // Your children: the IC / MyKid number is all that is typed; school is a dropdown when the
+  // operator has schools on its routes, otherwise a text box.
+  await page.fill('#child_0_full_name', 'E2E Child')
+  await page.fill('#child_0_ic_number', '150101011111')
+  const school = page.locator('#child_0_school')
+  if ((await school.evaluate((el) => el.tagName)) === 'INPUT') {
+    await school.fill('SK Demo')
+  } else {
+    await school.click()
+    await page.locator('[data-slot="select-item"]').first().click()
+  }
   await page.click('button:has-text("Next")')
   await page.fill('#phone', '0123456789')
-  await page.click('button:has-text("Next")')
-  await page.click('button:has-text("Next")') // emergency contact is optional
+  await page.click('button:has-text("Next")') // address is optional
   await page.fill('#password', 'password123')
   await page.click('button[type="submit"]:has-text("Register")')
   await expect(page).toHaveURL(/\/parent\/dashboard/)
@@ -24,7 +34,7 @@ test.describe('Landing page', () => {
 
   test('resolves a valid operator code and rejects an invalid one', async ({ page }) => {
     await page.goto('/')
-    const otpInput = page.locator('input[data-input-otp]')
+    const otpInput = page.locator('input[data-input-otp]').first() // the one at the top of the page
 
     await otpInput.click({ force: true })
     await page.keyboard.type('99999')

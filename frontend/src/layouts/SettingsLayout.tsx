@@ -6,7 +6,11 @@ export function SettingsLayout() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
 
-  const title = pathname.endsWith('/billing') ? t('nav.settingsBilling') : t('nav.settingsGeneral')
+  const title = pathname.endsWith('/billing')
+    ? t('nav.settingsBilling')
+    : pathname.endsWith('/terms')
+      ? t('nav.settingsTerms')
+      : t('nav.settingsGeneral')
 
   return (
     <div className="flex flex-col gap-6">

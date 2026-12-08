@@ -181,6 +181,17 @@
     "package": {
       "one_way": "Sehala",
       "return": "Pergi-Balik"
+    },
+    "address": {
+      "postcode": "Poskod",
+      "postcodePlaceholder": "cth. 40000",
+      "state": "Negeri",
+      "selectState": "Pilih negeri",
+      "city": "Bandar",
+      "selectCity": "Pilih bandar",
+      "selectStateFirst": "Pilih negeri dahulu",
+      "otherCity": "Lain-lain (taip sendiri)",
+      "typeCity": "Taip nama bandar anda"
     }
   },
   "language": {
@@ -216,7 +227,8 @@
     "profile": "Profil",
     "track": "Jejak",
     "live": "Langsung",
-    "transitCenters": "Pusat transit & Tambang"
+    "transitCenters": "Pusat transit & Tambang",
+    "settingsTerms": "Terma & persetujuan"
   },
   "marketingNav": {
     "parents": "Untuk Ibu Bapa",
@@ -324,20 +336,21 @@
   },
   "landing": {
     "eyebrow": "Untuk ibu bapa pelajar sekolah di Malaysia",
-    "headline": "Tahu dengan tepat bas mana anak anda naiki.",
-    "subheadline": "Mohon kepada pengendali bas anak anda dalam beberapa minit, kemudian lihat dengan tepat bas, pemandu, dan perhentian yang ditetapkan. Bayar dalam talian dan dapatkan resit setiap bulan.",
+    "headline": "Pendaftaran dan yuran bas sekolah, semuanya di satu tempat.",
+    "subheadline": "Mohon kepada pengendali bas anak anda dalam beberapa minit. Terima bil yang jelas setiap bulan, bayar dalam talian dan muat turun resit anda. Tiada tunai, tiada kertas.",
     "seeHowItWorks": "Lihat cara ia berfungsi",
     "images": {
-      "hero": "Murid sekolah rendah berpakaian seragam ketawa bersama di padang sekolah mereka di Sabah",
       "van": "Van sekolah kuning \"BAS SEKOLAH\" diparkir di tepi jalan di Petaling Jaya",
-      "pupils": "Murid berpakaian seragam berpegangan tangan berjalan bersama melalui halaman sekolah"
+      "pupils": "Murid berpakaian seragam berpegangan tangan berjalan bersama melalui halaman sekolah",
+      "billScreen": "Telefon menunjukkan bil bulanan bas sekolah dengan jumlah yang perlu dibayar",
+      "receiptScreen": "Telefon menunjukkan mesej bayaran diterima dengan resit untuk setiap anak"
     },
     "photoCredits": "Foto melalui Wikimedia Commons:",
     "capabilities": {
-      "bilingual": "Antara muka EN / BM",
-      "transparency": "Lihat bas, pemandu & perhentian anak anda",
+      "transparency": "Bil bulanan yang jelas untuk setiap anak",
       "discounts": "Diskaun adik-beradik & tempoh automatik",
-      "receipts": "Resit PDF segera"
+      "receipts": "Resit PDF segera",
+      "online": "Bayar dalam talian, bila-bila masa"
     },
     "journeyTag": "Perjalanannya",
     "journeyTitle": "Empat langkah, dari mula hingga akhir",
@@ -349,11 +362,11 @@
       },
       "apply": {
         "title": "Mohon dalam beberapa minit",
-        "body": "Nama anak, tarikh lahir, sekolah, dan pakej. Itu sahaja — tiada laluan atau yuran perlu difikirkan sendiri."
+        "body": "Nama anak, nombor IC, sekolah dan pakej. Jika pengendali anda meminta deposit tempahan, anda membayarnya dalam talian serta-merta. Tiada laluan atau yuran perlu difikirkan sendiri."
       },
       "approved": {
-        "title": "Diluluskan, dan anda akan lihat semuanya",
-        "body": "Sebaik sahaja pengendali anda meluluskan permohonan, anda akan lihat dengan tepat bas, pemandu, konduktor, dan perhentian jemputan yang ditetapkan untuk anak anda."
+        "title": "Diluluskan, dan bil anda sudah sedia",
+        "body": "Sebaik sahaja pengendali anda meluluskan permohonan, anak anda diletakkan pada satu laluan dan bil bulanan pertama dibuat untuk anda secara automatik."
       },
       "pay": {
         "title": "Bayar bulanan, selesai",
@@ -403,12 +416,20 @@
       "security": {
         "question": "Adakah data saya selamat?",
         "answer": "Data setiap pengendali diasingkan sepenuhnya di BasSekolah.my — maklumat anda hanya boleh dilihat oleh pengendali bas anda sendiri dan pentadbir platform."
+      },
+      "deposit": {
+        "question": "Apakah deposit tempahan?",
+        "answer": "Sesetengah pengendali meminta deposit kecil semasa anda mendaftarkan anak. Anda membayarnya dalam talian sebaik sahaja mendaftar, dan resit dihantar ke e-mel anda. Jika permohonan tidak diterima, pengendali akan memulangkan deposit tersebut."
+      },
+      "prepare": {
+        "question": "Apa yang perlu saya sediakan untuk mendaftar?",
+        "answer": "Nama anak, nombor IC atau MyKid dan sekolahnya, serta nombor telefon dan alamat e-mel anda. Sesetengah pengendali juga meminta anda membaca dan bersetuju dengan terma mereka sebelum meneruskan."
       }
     }
   },
   "operatorsPage": {
     "eyebrow": "Untuk pengendali bas sekolah Malaysia",
-    "headline": "Urus laluan. Lupakan helaian Excel.",
+    "headline": "Urus perniagaan bas sekolah anda. Lupakan helaian Excel.",
     "subheadline": "Armada, pendaftaran, dan bil bulanan dalam satu ruang kerja — luluskan permohonan, tetapkan laluan, dan biarkan bil berjalan sendiri.",
     "seeHowItWorks": "Lihat cara ia berfungsi",
     "images": {
@@ -533,14 +554,11 @@
       },
       "pro": {
         "planName": "Pelan Pro",
-        "tagline": "Untuk pengendali yang bersedia mengautomasikan kutipan dan menggunakan GPS.",
+        "tagline": "Untuk pengendali yang bersedia mengautomasikan kutipan dan peringatan.",
         "features": {
           "perTransaction": "RM1 setiap transaksi — yuran gerbang pembayaran",
           "platformFee": "1% setiap transaksi — yuran platform",
-          "reminders": "Peringatan bil automatik melalui WhatsApp & e-mel",
-          "driverApp": "Aplikasi pemandu untuk penjejakan GPS langsung",
-          "liveTracking": "Lokasi bas langsung & anggaran masa tiba untuk ibu bapa",
-          "boardingAlerts": "Notifikasi menaiki & turun bas untuk ibu bapa"
+          "reminders": "Peringatan bil automatik melalui WhatsApp & e-mel"
         }
       }
     },
@@ -686,10 +704,10 @@
       "addressLine2": "Alamat baris 2 (pilihan)",
       "city": "Bandar",
       "postcode": "Poskod",
-      "emergencyContact": "Hubungan kecemasan",
-      "emergencyContactName": "Nama hubungan kecemasan",
+      "emergencyContact": "Kenalan kecemasan",
+      "emergencyContactName": "Nama kenalan kecemasan",
       "emergencyContactRelationship": "Hubungan dengan penjaga",
-      "emergencyContactPhone": "Nombor hubungan kecemasan",
+      "emergencyContactPhone": "Nombor kenalan kecemasan",
       "password": "Kata laluan",
       "failed": "Pendaftaran gagal. Semak butiran anda dan cuba lagi.",
       "notFound": "Pautan pendaftaran tidak dijumpai.",
@@ -711,14 +729,42 @@
       "steps": {
         "verify": "Sahkan emel",
         "you": "Tentang anda",
-        "contact": "Hubungan",
+        "contact": "Telefon & alamat",
         "emergency": "Kenalan kecemasan",
-        "password": "Kata laluan"
+        "password": "Kata laluan",
+        "children": "Anak anda",
+        "agreement": "Perjanjian"
       },
       "haveAccount": "Sudah ada akaun?",
       "logIn": "Log masuk",
       "next": "Seterusnya",
-      "back": "Kembali"
+      "back": "Kembali",
+      "childrenHint": "Tambah setiap anak yang anda mahu tempatkan. Anda boleh menambah anak lain kemudian.",
+      "depositPerChild": "Deposit tempahan: RM {{amount}} untuk setiap anak",
+      "childNumber": "Anak {{number}}",
+      "removeChild": "Buang",
+      "addChild": "Tambah anak lain",
+      "childFullName": "Nama penuh anak",
+      "childFullNamePlaceholder": "cth. Ahmad bin Ali",
+      "childIcNumber": "No. IC / MyKid",
+      "childIcNumberPlaceholder": "cth. 180304-01-1234",
+      "childIcNumberHint": "12 digit. Tarikh lahir dan jantina dibaca daripadanya. Belum ada IC? Gunakan no. MyKid.",
+      "childGender": "Jantina",
+      "childDateOfBirth": "Tarikh lahir",
+      "childSchool": "Sekolah",
+      "childPackage": "Pakej",
+      "childIcSummary": "Lahir {{date}} · {{sex}}",
+      "selectSchool": "Pilih sekolah",
+      "agreementHint": "Sila baca terma {{company}}, kemudian tandakan kotak untuk teruskan.",
+      "agreementChanged": "Terma baru sahaja dikemas kini. Sila baca semula dan tandakan kotak.",
+      "agreementAccept": "Saya telah membaca dan bersetuju dengan semua terma di atas",
+      "summaryTitle": "Tempahan anda",
+      "depositSummary": "Deposit: {{number}} × RM {{each}} = RM {{total}}",
+      "payNotice": "Anda akan dibawa ke Billplz untuk membayar dengan selamat. Permohonan anda dihantar kepada operator selepas deposit dibayar.",
+      "submitPay": "Daftar dan bayar RM {{amount}}",
+      "accountCreated": "Akaun anda sudah sedia",
+      "openingPayment": "Membuka halaman pembayaran…",
+      "agreementScroll": "Tatal ke bawah dalam kotak untuk membaca semuanya."
     },
     "operatorSignup": {
       "title": "Sediakan ruang kerja anda",
@@ -777,7 +823,14 @@
     },
     "validation": {
       "required": "Ruangan ini diperlukan",
-      "email": "Masukkan alamat e-mel yang sah"
+      "email": "Masukkan alamat e-mel yang sah",
+      "childIc": "Masukkan 12 digit no. IC atau MyKid, cth. 180304-01-1234",
+      "childIc_format": "Masukkan 12 digit no. IC atau MyKid, cth. 180304-01-1234",
+      "childIc_date": "Tarikh lahir dalam IC ini tidak wujud. Sila semak 6 digit pertama.",
+      "childIc_future": "Tarikh lahir dalam IC ini adalah pada masa hadapan. Sila semak 6 digit pertama.",
+      "childIc_too_old": "IC ini memberi umur melebihi 25 tahun. Sila semak 6 digit pertama.",
+      "childIc_place": "Digit ke-7 dan ke-8 IC ini tidak sah. Sila semak nombor tersebut.",
+      "postcode": "Poskod mesti 5 digit"
     },
     "password": {
       "placeholder": "Cipta kata laluan",
@@ -1333,6 +1386,10 @@
             "password_reset_code": {
               "name": "Kod tetapan semula kata laluan",
               "when": "Apabila seseorang meminta tetapan semula kata laluan."
+            },
+            "deposit_received": {
+              "name": "Resit deposit",
+              "when": "Apabila ibu bapa membayar deposit pendaftaran. Resit PDF dilampirkan."
             }
           }
         },
@@ -1386,6 +1443,10 @@
           "transit_request_received": {
             "help": "Pemilik pengendali dimaklumkan apabila pusat transit memohon untuk mula atau berhenti menghantar kanak-kanak melalui pusat.",
             "title": "Permohonan pusat transit baharu"
+          },
+          "deposit_received": {
+            "title": "Resit deposit",
+            "help": "Ibu bapa menerima e-mel resit, dengan PDF dilampirkan, apabila mereka membayar deposit pendaftaran."
           }
         },
         "searchPlaceholder": "Nama atau e-mel",
@@ -1591,7 +1652,12 @@
         "whatsapp": "Kongsi di WhatsApp",
         "downloadQr": "Muat turun QR",
         "qrAlt": "Kod QR untuk pautan pendaftaran anda",
-        "message": "Daftarkan anak anda untuk perkhidmatan bas sekolah {{company}} di sini: {{link}}"
+        "message": "Daftarkan anak anda untuk perkhidmatan bas sekolah {{company}} di sini: {{link}}",
+        "printPoster": "Cetak poster",
+        "posterTitle": "Daftarkan anak anda untuk bas sekolah kami",
+        "posterScan": "Imbas dengan kamera telefon untuk mendaftar",
+        "posterVisit": "Atau buka pautan ini",
+        "posterId": "ID Pengendali"
       },
       "charts": {
         "collectionsTitle": "Kutipan mengikut bulan",
@@ -1806,7 +1872,21 @@
       "firstMonthAmount": "Jumlah untuk bulan ini (RM)",
       "monthlyFee": "Yuran bulanan",
       "tabChildren": "Anak baharu",
-      "tabTransit": "Transit"
+      "tabTransit": "Transit",
+      "parentNote": "Nota ibu bapa",
+      "deposit": "Deposit",
+      "depositAmount": "Jumlah",
+      "depositPaidOn": "Dibayar pada",
+      "deposit_unpaid": "Menunggu deposit",
+      "deposit_paid": "Deposit dibayar",
+      "deposit_refund_due": "Perlu dipulangkan",
+      "deposit_refunded": "Telah dipulangkan",
+      "depositRefundHint": "Permohonan ini telah ditolak. Sila pulangkan deposit kepada ibu bapa (contohnya melalui pindahan bank), kemudian tekan butang di bawah.",
+      "depositMarkRefunded": "Saya telah memulangkan deposit",
+      "icNumber": "No. IC / MyKid",
+      "gender": "Jantina",
+      "agreement": "Perjanjian",
+      "agreementAccepted": "Bersetuju dengan \"{{title}}\" (versi {{version}}) pada {{date}}"
     },
     "finances": {
       "title": "Kewangan",
@@ -2013,7 +2093,15 @@
       "billModeAuto": "Secara automatik",
       "billModeAutoHint": "Sistem membuat setiap bil pada 1hb setiap bulan. Anda masih boleh melihat halaman Bil seterusnya dahulu.",
       "billModeManual": "Saya cipta sendiri",
-      "billModeManualHint": "Tiada bil dibuat sendiri. Anda semak halaman Bil seterusnya dan tekan Cipta."
+      "billModeManualHint": "Tiada bil dibuat sendiri. Anda semak halaman Bil seterusnya dan tekan Cipta.",
+      "deposit": "Deposit tempahan",
+      "depositDescription": "Minta ibu bapa membayar deposit apabila memohon untuk anak. Dibayar sekali sahaja dan berasingan daripada bil bulanan.",
+      "depositNotReady": "Bayaran dalam talian belum disediakan untuk syarikat anda. Sila hubungi BasSekolah.my untuk mengaktifkannya dahulu.",
+      "depositEnable": "Minta deposit apabila ibu bapa memohon",
+      "depositAmount": "Jumlah deposit",
+      "depositAmountError": "Masukkan jumlah RM 1 atau lebih.",
+      "depositNote": "Nota untuk ibu bapa (pilihan)",
+      "depositNoteHint": "Ibu bapa melihat nota ini sebelum membayar, dan ia dicetak pada resit. Contoh: \"Deposit tidak dikembalikan jika anda menarik diri.\""
     },
     "transitRequests": {
       "adminOnly": "Hanya pemilik boleh meluluskan atau menolak.",
@@ -2056,6 +2144,28 @@
       "approvedDone": "Diluluskan.",
       "sameBusTwice": "Laluan ini sudah membuat bahagian pertama perjalanan ini. Pilih perjalanan bas lain, seperti laluan petang.",
       "pickLaterRun": "Pilih perjalanan bas yang mengambil dari pusat (keluar pada {{time}}). Ia mesti perjalanan berbeza daripada yang di atas."
+    },
+    "terms": {
+      "title": "Terma & persetujuan",
+      "description": "Ibu bapa membaca dan bersetuju dengan ini semasa mendaftar dengan anda, sebelum membayar sebarang deposit.",
+      "enable": "Minta ibu bapa bersetuju dengan terma ini semasa mendaftar",
+      "currentVersion": "Versi semasa: {{version}}, diterbitkan {{date}}",
+      "docTitle": "Nama perjanjian",
+      "docTitlePlaceholder": "cth. Perjanjian Perkhidmatan Ibu Bapa",
+      "sectionsHeading": "Terma",
+      "sectionsHint": "Tulis perjanjian dalam beberapa bahagian. Ibu bapa boleh buka dan tutup setiap bahagian.",
+      "sectionNumber": "Bahagian {{number}}",
+      "sectionTitle": "Tajuk bahagian",
+      "sectionBody": "Teks",
+      "noSections": "Belum ada bahagian.",
+      "addSection": "Tambah bahagian",
+      "removeSection": "Buang bahagian",
+      "moveUp": "Alih ke atas",
+      "moveDown": "Alih ke bawah",
+      "incomplete": "Isi nama, serta tajuk dan teks bagi setiap bahagian, sebelum menghidupkan ini.",
+      "saved": "Disimpan. Pendaftaran baharu akan melihat versi ini.",
+      "save": "Simpan dan terbitkan",
+      "versionNote": "Apabila anda mengubah teks, ia menjadi versi baharu. Ibu bapa yang sudah mendaftar kekal dengan versi yang mereka setujui."
     }
   },
   "parent": {
@@ -2139,7 +2249,14 @@
       "capacity": "Kapasiti",
       "routeStops": "Perhentian laluan",
       "pickupStopLabel": "Perhentian jemputan",
-      "noBusAssigned": "Belum ada bas ditetapkan untuk laluan ini."
+      "noBusAssigned": "Belum ada bas ditetapkan untuk laluan ini.",
+      "depositWaiting": "Menunggu deposit RM {{amount}} anda",
+      "payDeposit": "Bayar deposit",
+      "depositError": "Halaman bayaran tidak dapat dibuka. Sila cuba lagi.",
+      "deposit_paid": "Deposit RM {{amount}} telah dibayar",
+      "deposit_refund_due": "Deposit RM {{amount}} akan dikembalikan oleh pengendali",
+      "deposit_refunded": "Deposit RM {{amount}} telah dikembalikan",
+      "depositPayFailed": "Akaun anda sudah sedia, tetapi kami tidak dapat membuka halaman pembayaran. Tekan \"Bayar deposit\" di bawah untuk cuba lagi."
     },
     "child": {
       "back": "Kembali ke papan pemuka",
@@ -2190,7 +2307,10 @@
         "waitingTitle": "Masih menunggu pengesahan",
         "waitingDescription": "Kami belum menerima pengesahan daripada bank. Jika anda telah dicaj, bil anda akan dikemas kini dalam beberapa minit — muat semula halaman ini untuk menyemak.",
         "tryAgain": "Cuba lagi",
-        "refresh": "Semak semula"
+        "refresh": "Semak semula",
+        "depositSuccessTitle": "Deposit diterima",
+        "depositSuccessDescription": "Kami telah menerima deposit RM {{amount}} anda. Pengendali akan menyemak permohonan anda, dan resit telah dihantar ke e-mel anda.",
+        "depositReceiptName": "Resit deposit"
       }
     },
     "invoice": {
@@ -2219,7 +2339,15 @@
       "submitting": "Menghantar…",
       "applicationSubmittedTitle": "Permohonan dihantar",
       "applicationSubmittedBody": "Pengendali akan menyemak permohonan anda dan menetapkan laluan serta yuran. Anda akan lihat statusnya di sini selepas disemak.",
-      "backToDashboard": "Kembali ke papan pemuka"
+      "backToDashboard": "Kembali ke papan pemuka",
+      "noteLabel": "Nota untuk pengendali (pilihan)",
+      "notePlaceholder": "Apa-apa yang pengendali perlu tahu, cth. kembar, keperluan khas, tarikh mula",
+      "depositTitle": "Deposit tempahan: RM {{amount}}",
+      "depositExplain": "Anda membayar deposit ini sekarang untuk menempah tempat. Pengendali menyemak permohonan anda selepas bayaran dibuat.",
+      "submitAndPay": "Hantar dan bayar RM {{amount}}",
+      "depositNotOpenedBody": "Permohonan anda telah disimpan, tetapi halaman bayaran tidak dapat dibuka. Pergi ke papan pemuka dan tekan \"Bayar deposit\" untuk selesaikan.",
+      "icNumber": "No. IC / MyKid",
+      "gender": "Jantina"
     },
     "profile": {
       "title": "Profil",
@@ -2254,13 +2382,17 @@
       "tabDetails": "Butiran saya",
       "tabPassword": "Kata laluan",
       "personalDetails": "Butiran peribadi",
-      "contactAddress": "Hubungan dan alamat",
-      "emergencyContact": "Hubungan kecemasan",
-      "emergencyContactName": "Nama hubungan kecemasan",
+      "contactAddress": "Telefon dan alamat",
+      "emergencyContact": "Kenalan kecemasan",
+      "emergencyContactName": "Nama kenalan kecemasan",
       "emergencyContactRelationship": "Hubungan dengan penjaga",
-      "emergencyContactPhone": "Nombor hubungan kecemasan",
+      "emergencyContactPhone": "Nombor kenalan kecemasan",
       "saveChanges": "Simpan perubahan",
       "saveError": "Tidak dapat menyimpan perubahan. Cuba lagi."
+    },
+    "agreement": {
+      "tab": "Perjanjian",
+      "accepted": "Anda bersetuju dengan versi {{version}} pada {{date}}."
     }
   },
   "tracking": {
@@ -2335,5 +2467,35 @@
     },
     "paidSoFar": "Sudah dibayar",
     "balance": "Baki perlu dibayar"
+  },
+  "seo": {
+    "landing": {
+      "title": "Daftar Bas Sekolah & Bayar Yuran Dalam Talian | {{brand}}",
+      "description": "Daftar anak anda dengan pengendali bas sekolah, terima bil bulanan yang jelas, bayar dalam talian dan muat turun resit. Yuran bas sekolah yang mudah untuk ibu bapa di Malaysia."
+    },
+    "operators": {
+      "title": "Sistem Pengurusan Bas Sekolah untuk Pengendali | {{brand}}",
+      "description": "Uruskan perniagaan bas sekolah anda dalam talian: pendaftaran ibu bapa, bil bulanan automatik, bayaran dalam talian, resit dan kutipan dalam satu sistem untuk pengendali di Malaysia."
+    },
+    "about": {
+      "title": "Tentang {{brand}} | Dibina untuk Perjalanan ke Sekolah",
+      "description": "{{brand}} menggabungkan pengurusan armada, pendaftaran dan bil bulanan automatik dalam satu ruang kerja dwibahasa untuk pengendali bas sekolah dan ibu bapa di Malaysia."
+    },
+    "contact": {
+      "title": "Hubungi {{brand}} | Soalan tentang Bil Bas Sekolah",
+      "description": "Ada soalan tentang menyediakan armada, permohonan atau bil? E-mel pasukan {{brand}}. Kami biasanya membalas dalam masa satu hari bekerja."
+    },
+    "terms": {
+      "title": "Terma Perkhidmatan | {{brand}}",
+      "description": "Terma menggunakan {{brand}} sebagai ibu bapa atau pengendali bas sekolah."
+    },
+    "privacy": {
+      "title": "Dasar Privasi | {{brand}}",
+      "description": "Cara {{brand}} mengumpul, menggunakan dan melindungi data peribadi ibu bapa, kanak-kanak dan pengendali."
+    },
+    "signup": {
+      "title": "Mula Percuma: Daftar Pengendali Bas Sekolah | {{brand}}",
+      "description": "Cipta akaun pengendali dalam beberapa minit dan mula menerima permohonan ibu bapa, bil dan bayaran dalam talian untuk perniagaan bas sekolah anda."
+    }
   }
 }

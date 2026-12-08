@@ -50,7 +50,8 @@ test.describe('Platform brand', () => {
     await page.getByRole('button', { name: 'Save' }).click()
 
     await visitor.reload()
-    await expect(visitor.locator('header')).toContainText('BasSekolah.my')
+    // The built-in brand is the BasSekolah.my logo, drawn inline and named for screen readers.
+    await expect(visitor.locator('header').getByRole('img', { name: 'BasSekolah.my' })).toBeVisible()
     await expect(visitor.locator('header img')).toHaveCount(0)
   })
 })

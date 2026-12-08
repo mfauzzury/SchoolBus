@@ -18,6 +18,8 @@ class StudentApplication extends Model
         'parent_id',
         'full_name',
         'date_of_birth',
+        'ic_number',
+        'gender',
         'school_name',
         'package_type',
         'billing_period',
@@ -28,15 +30,37 @@ class StudentApplication extends Model
         'reviewed_by',
         'reviewed_at',
         'resulting_student_id',
+        'parent_note',
+        'deposit_status',
+        'deposit_amount',
+        'deposit_note',
+        'deposit_paid_at',
+        'deposit_reference',
     ];
 
+    protected $appends = ['deposit_receipt_number'];
+
     protected $casts = [
+        'deposit_amount' => 'decimal:2',
+        'deposit_paid_at' => 'datetime',
         'date_of_birth' => 'date',
         'package_type' => PackageType::class,
         'billing_period' => BillingPeriod::class,
         'fee_override' => 'decimal:2',
         'reviewed_at' => 'datetime',
     ];
+
+    /** Deposit receipts are numbered from the application, e.g. D-000042. Null until the deposit is paid. */
+    public function getDepositReceiptNumberAttribute(): ?string
+    {
+        return $this->deposit_paid_at ? 'D-'.str_pad((string) $this->id, 6, '0', STR_PAD_LEFT) : null;
+    }
+
+    /** True while a required deposit has not been paid yet. */
+    public function depositIsUnpaid(): bool
+    {
+        return $this->deposit_status === 'unpaid';
+    }
 
     public function parentProfile(): BelongsTo
     {

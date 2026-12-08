@@ -35,6 +35,7 @@ import tourApplications from '@/assets/landing/tour-applications.webp'
 import tourRoutes from '@/assets/landing/tour-routes.webp'
 import tourBillingSettings from '@/assets/landing/tour-billing-settings.webp'
 import tourFinances from '@/assets/landing/tour-finances.webp'
+import { useLocalePath } from '@/lib/locale'
 
 const capabilities = ['fleet', 'applications', 'discounts', 'free'] as const
 
@@ -68,14 +69,7 @@ const photoCredits = [
 ] as const
 
 const freeFeatures = ['perTransaction', 'platformFee', 'deducted'] as const
-const proFeatures = [
-  'perTransaction',
-  'platformFee',
-  'reminders',
-  'driverApp',
-  'liveTracking',
-  'boardingAlerts',
-] as const
+const proFeatures = ['perTransaction', 'platformFee', 'reminders'] as const
 
 function PricingCard({ tier }: { tier: 'free' | 'pro' }) {
   const { t } = useTranslation()
@@ -138,6 +132,7 @@ function PricingCard({ tier }: { tier: 'free' | 'pro' }) {
 
 function OperatorAccessCard() {
   const { t } = useTranslation()
+  const lp = useLocalePath()
   return (
     <Card className="flex flex-col bg-primary text-primary-foreground ring-primary/20">
       <CardHeader className="gap-1.5">
@@ -161,7 +156,7 @@ function OperatorAccessCard() {
           </li>
         </ul>
         <Link
-          to="/signup"
+          to={lp('/signup')}
           className={cn(
             buttonVariants({ className: 'w-full' }),
             'bg-primary-foreground text-primary hover:bg-primary-foreground/85',
@@ -382,6 +377,7 @@ function ProductTour() {
 
 export function Operators() {
   const { t } = useTranslation()
+  const lp = useLocalePath()
 
   return (
     <div className="mx-auto max-w-content px-4 lg:px-8">
@@ -558,7 +554,7 @@ export function Operators() {
             <OperatorAccessCard />
             <p className="mt-4 text-center text-sm text-muted-foreground">
               {t('operatorsPage.parentNudge')}{' '}
-              <Link to="/" className="font-medium text-foreground hover:text-primary">
+              <Link to={lp('/')} className="font-medium text-foreground hover:text-primary">
                 {t('marketingNav.parents')}
                 <ArrowRight className="inline size-3.5 align-[-2px]" />
               </Link>

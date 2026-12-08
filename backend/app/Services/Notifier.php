@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Notifications\ApplicationDecided;
 use App\Notifications\ApplicationReceived;
 use App\Notifications\BillsIssued;
+use App\Notifications\DepositReceived;
 use App\Notifications\NotificationType;
 use App\Notifications\OperatorSignedUp;
 use App\Notifications\PaymentReceived;
@@ -157,6 +158,47 @@ class Notifier
         });
     }
 
+    /**
+     * A sign-up deposit payment arrived: one email with a PDF receipt per child
+     * (the payment may have covered several).
+     *
+     * @param  iterable<StudentApplication>  $applications
+     */
+    public function depositReceived(iterable $applications): void
+    {
+        $this->guard(function () use ($applications) {
+            $applications = collect($applications)
+                ->each(fn (StudentApplication $a) => $a->loadMissing(['parentProfile.user', 'busOperator']))
+                ->filter(fn (StudentApplication $a) => $a->deposit_paid_at && $a->parentProfile)
+                ->sortBy('id')
+                ->values();
+
+            if ($applications->isEmpty()) {
+                return;
+            }
+
+            $first = $applications->first();
+            $parent = $first->parentProfile;
+
+            $this->send(
+                NotificationType::DEPOSIT_RECEIVED,
+                $this->parentEmail($parent),
+                $parent->full_name,
+                new DepositReceived(
+                    $first->busOperator->company_name,
+                    $parent->full_name,
+                    $applications->pluck('full_name')->all(),
+                    (string) $applications->sum(fn (StudentApplication $a) => (float) $a->deposit_amount),
+                    $first->deposit_paid_at->copy()->setTimezone(config('app.billing_timezone'))->toDateString(),
+                    $applications->pluck('id')->all(),
+                ),
+                $applications->pluck('deposit_receipt_number')->implode(', ').': '.$applications->pluck('full_name')->implode(', '),
+                $first->tenant_id,
+                'deposit_received:'.$applications->pluck('id')->implode(','),
+            );
+        });
+    }
+
     public function applicationDecided(StudentApplication $application, bool $approved): void
     {
         $this->guard(function () use ($application, $approved) {
@@ -177,6 +219,8 @@ class Notifier
                     $parent->full_name,
                     $application->full_name,
                     $approved ? null : $application->rejection_reason,
+                    // A rejected application with a paid deposit: tell them it will be returned.
+                    ! $approved && $application->deposit_status === 'refund_due' ? (string) $application->deposit_amount : null,
                 ),
                 ($approved ? 'Approved: ' : 'Rejected: ').$application->full_name,
                 $application->tenant_id,

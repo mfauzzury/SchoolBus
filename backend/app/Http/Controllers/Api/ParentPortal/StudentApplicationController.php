@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\Api\ParentPortal;
 
-use App\Enums\BillingPeriod;
+use App\Http\Controllers\Concerns\GeneratesReceipts;
 use App\Http\Controllers\Controller;
-use App\Services\Notifier;
+use App\Models\StudentApplication;
+use App\Services\StudentApplicationIntake;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class StudentApplicationController extends Controller
 {
+    use GeneratesReceipts;
+
     public function index(Request $request)
     {
         return $request->user()->parentProfile
@@ -18,26 +20,28 @@ class StudentApplicationController extends Controller
             ->get();
     }
 
-    public function store(Request $request)
+    public function store(Request $request, StudentApplicationIntake $intake)
     {
         $data = $request->validate([
-            'full_name' => 'required|string|max:255',
-            'date_of_birth' => 'required|date|before:today',
-            'school_name' => 'required|string|max:255',
-            'package_type' => ['required', Rule::in(['one_way', 'return'])],
+            ...StudentApplicationIntake::rules($request->user()->busOperator),
+            'parent_note' => 'nullable|string|max:1000',
         ]);
 
-        $parent = $request->user()->parentProfile;
-
-        $application = $parent->studentApplications()->create([
-            ...$data,
-            // Billing is monthly-only for now; the column is kept for paying ahead later.
-            'billing_period' => BillingPeriod::Monthly,
-            'status' => 'pending',
-        ]);
-
-        app(Notifier::class)->applicationReceived($application);
+        $application = $intake->submit(
+            $request->user()->parentProfile,
+            $request->user()->busOperator,
+            $data,
+            $data['parent_note'] ?? null,
+        );
 
         return response()->json($application, 201);
+    }
+
+    /** The receipt for a deposit the parent paid on their own application. */
+    public function depositReceipt(Request $request, StudentApplication $studentApplication)
+    {
+        abort_unless($studentApplication->parent_id === $request->user()->parentProfile->id, 404);
+
+        return $this->depositReceiptResponse($studentApplication);
     }
 }

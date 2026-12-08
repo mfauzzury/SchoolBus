@@ -34,6 +34,7 @@ import { usePagination } from '@/hooks/usePagination'
 import type { OperatorStudentDetail } from '@/api/operatorStudents'
 import { receiptUrl, type LedgerInvoice } from '@/api/finances'
 import { calculateGrade, cn, formatMoney, formatPeriod, isInvoiceOverdue } from '@/lib/utils'
+import { formatAddress } from '@/lib/contact'
 import { routeFeeFor, extraLabel } from '@/lib/billing'
 import { BackLink } from '@/components/BackLink'
 
@@ -383,9 +384,7 @@ export function StudentDetail() {
   }
 
   const parent = student.parent_profile
-  const address = [parent.address_line1, parent.address_line2, [parent.postcode, parent.city].filter(Boolean).join(' ')]
-    .filter(Boolean)
-    .join(', ')
+  const address = formatAddress(parent) ?? ''
   const methodLabel = (method: string) =>
     t(`operator.finances.${{ cash: 'cash', bank_transfer: 'bankTransfer', fpx: 'fpx', online: 'online' }[method] ?? 'cash'}`)
   const rowStatus = (invoice: LedgerInvoice) => (isInvoiceOverdue(invoice) ? 'overdue' : invoice.status)
@@ -476,7 +475,7 @@ export function StudentDetail() {
                   {parent.email}
                 </a>
               </Detail>
-              <Detail label={t('operator.students.icNumber')}>{parent.ic_number}</Detail>
+              {parent.ic_number && <Detail label={t('operator.students.icNumber')}>{parent.ic_number}</Detail>}
               <Detail label={t('operator.students.address')}>{address || '—'}</Detail>
               <Detail label={t('operator.students.emergencyContact')}>
                 {parent.emergency_contact_name

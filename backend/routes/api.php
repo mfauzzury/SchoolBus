@@ -25,6 +25,9 @@ use App\Http\Controllers\Api\Driver\TripController as DriverTripController;
 use App\Http\Controllers\Api\ParentPortal\AuthController as ParentAuthController;
 use App\Http\Controllers\Api\Operator\AnnouncementController as OperatorAnnouncementController;
 use App\Http\Controllers\Api\Operator\BillingConfigController;
+use App\Http\Controllers\Api\Operator\DepositSettingsController;
+use App\Http\Controllers\Api\Operator\TermsController;
+use App\Http\Controllers\Api\ParentPortal\TermsAcceptanceController;
 use App\Http\Controllers\Api\Operator\BusController;
 use App\Http\Controllers\Api\Operator\DashboardController;
 use App\Http\Controllers\Api\Operator\DiscountConfigController;
@@ -218,6 +221,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::apiResource('routes', RouteController::class)->except(['store', 'update', 'destroy']);
             Route::get('discount-config', [DiscountConfigController::class, 'show']);
             Route::get('billing-config', [BillingConfigController::class, 'show']);
+            Route::get('deposit-settings', [DepositSettingsController::class, 'show']);
+            Route::get('terms', [TermsController::class, 'show']);
             Route::get('next-bills', [NextBillsController::class, 'index']);
             Route::get('next-bills/summary', [NextBillsController::class, 'summary']);
             Route::get('invoices', [InvoiceController::class, 'index']);
@@ -233,6 +238,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('students/{student}', [StudentController::class, 'show']);
             Route::get('student-applications', [StudentApplicationController::class, 'index']);
             Route::get('student-applications/{studentApplication}', [StudentApplicationController::class, 'show']);
+            Route::get('student-applications/{studentApplication}/deposit-receipt', [StudentApplicationController::class, 'depositReceipt']);
             Route::get('transit-centers', [TransitCenterController::class, 'index']);
             Route::get('transit-centers/{transitCenter}', [TransitCenterController::class, 'show']);
             Route::get('transit-requests', [TransitRequestController::class, 'index']);
@@ -244,6 +250,8 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::apiResource('routes', RouteController::class)->only(['store', 'update', 'destroy']);
                 Route::put('discount-config', [DiscountConfigController::class, 'update']);
                 Route::put('billing-config', [BillingConfigController::class, 'update']);
+                Route::put('deposit-settings', [DepositSettingsController::class, 'update']);
+                Route::put('terms', [TermsController::class, 'update']);
                 Route::post('next-bills', [NextBillsController::class, 'store']);
                 Route::post('invoices', [InvoiceController::class, 'store']);
                 Route::post('invoices/{invoice}/payments', [PaymentController::class, 'store']);
@@ -259,6 +267,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::post('staff/{staff}/login', [StaffController::class, 'provisionLogin']);
                 Route::post('student-applications/{studentApplication}/approve', [StudentApplicationController::class, 'approve']);
                 Route::post('student-applications/{studentApplication}/reject', [StudentApplicationController::class, 'reject']);
+                Route::post('student-applications/{studentApplication}/deposit-refunded', [StudentApplicationController::class, 'markDepositRefunded']);
                 Route::put('transit-centers/{transitCenter}/price', [TransitCenterController::class, 'updatePrice']);
                 Route::post('transit-requests/{transitRequest}/approve', [TransitRequestController::class, 'approve']);
                 Route::post('transit-requests/{transitRequest}/reject', [TransitRequestController::class, 'reject']);
@@ -300,6 +309,11 @@ Route::middleware('auth:sanctum')->group(function () {
             // Each application emails the operator; a parent has no reason to send many a minute.
             Route::post('student-applications', [ParentStudentApplicationController::class, 'store'])
                 ->middleware('throttle:10,1');
+            Route::post('student-applications/deposit', [ParentPaymentController::class, 'depositAll'])
+                ->middleware('throttle:10,1');
+            Route::post('student-applications/{studentApplication}/deposit', [ParentPaymentController::class, 'deposit'])
+                ->middleware('throttle:10,1');
+            Route::get('student-applications/{studentApplication}/deposit-receipt', [ParentStudentApplicationController::class, 'depositReceipt']);
             Route::post('quote', [QuoteController::class, 'store']);
             Route::get('invoices', [ParentInvoiceController::class, 'index']);
             Route::get('payments/{payment}/receipt', [ParentInvoiceController::class, 'paymentReceipt']);
@@ -311,6 +325,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::put('profile/about', [ParentProfileController::class, 'updateAbout']);
             Route::post('profile/avatar', [ParentProfileController::class, 'uploadAvatar']);
             Route::put('profile/password', [ParentProfileController::class, 'updatePassword']);
+            Route::get('terms-acceptance', [TermsAcceptanceController::class, 'show']);
         });
     });
 });

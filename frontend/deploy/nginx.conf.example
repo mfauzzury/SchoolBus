@@ -1,0 +1,70 @@
+# Example nginx server block for bassekolah.my (the Vite app + the finished public pages).
+# Adjust the paths, the certificate lines and the backend address, then test with `nginx -t`.
+#
+# dist/ holds the built app. After `npm run build:seo` it also holds home.html, operators.html,
+# ms.html, ms/operators.html ... (the finished public pages). index.html stays the plain app shell.
+
+server {
+    listen 443 ssl http2;
+    server_name bassekolah.my;
+
+    # ssl_certificate     /etc/letsencrypt/live/bassekolah.my/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/bassekolah.my/privkey.pem;
+
+    root /var/www/bassekolah/dist;     # <- where you upload the contents of frontend/dist
+    index index.html;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml application/manifest+json application/xml text/plain;
+    gzip_min_length 1024;
+
+    # Always one address per page: /operators/ -> /operators, /ms/ -> /ms
+    rewrite ^/(.+)/$ /$1 permanent;
+
+    # --- Backend (Laravel). Change the address to wherever the backend listens. ---
+    location /api/     { proxy_pass http://127.0.0.1:8000; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Forwarded-Proto $scheme; }
+    location /sanctum/ { proxy_pass http://127.0.0.1:8000; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Forwarded-Proto $scheme; }
+    location /storage/ { proxy_pass http://127.0.0.1:8000; proxy_set_header Host $host; }
+
+    # --- Built files with a hash in the name never change: cache them for a year. ---
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    # --- The service worker and manifest must always be fresh. ---
+    location ~ ^/(sw\.js|registerSW\.js|manifest\.webmanifest|workbox-.*\.js)$ {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    # --- The home page: the finished English home page, or the app shell if it is missing. ---
+    location = / {
+        add_header Cache-Control "no-cache";
+        try_files /home.html /index.html;
+    }
+
+    # --- Everything else ---
+    #   a real file (icons, robots.txt, sitemap.xml, og-image.png)  -> served as it is
+    #   /operators, /ms, /ms/operators ... -> operators.html, ms.html, ms/operators.html
+    #   any other address (/login, /parent/..., /register/10000)    -> the app shell
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri.html /index.html;
+    }
+}
+
+# www -> bare domain, so every page and every login has one address.
+server {
+    listen 443 ssl http2;
+    server_name www.bassekolah.my;
+    # ssl_certificate     /etc/letsencrypt/live/bassekolah.my/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/bassekolah.my/privkey.pem;
+    return 301 https://bassekolah.my$request_uri;
+}
+
+server {
+    listen 80;
+    server_name bassekolah.my www.bassekolah.my;
+    return 301 https://bassekolah.my$request_uri;
+}

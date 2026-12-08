@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+# Personal and private areas are not for search engines.
+Disallow: /operator/
+Disallow: /parent/
+Disallow: /admin/
+Disallow: /transit/
+Disallow: /register/
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password/
+Disallow: /api/
+
+Sitemap: https://bassekolah.my/sitemap.xml

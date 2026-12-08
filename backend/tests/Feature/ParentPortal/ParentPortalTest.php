@@ -67,7 +67,7 @@ class ParentPortalTest extends TestCase
 
         $response = $this->actingAs($parentUser)->postJson('/api/parent/student-applications', [
             'full_name' => 'Child One',
-            'date_of_birth' => '2015-01-01',
+            'ic_number' => '150101-01-1111',
             'school_name' => 'SK Demo',
             'package_type' => 'return',
         ]);

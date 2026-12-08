@@ -3,6 +3,7 @@ import {
   approveStudentApplication,
   getStudentApplication,
   listStudentApplications,
+  markDepositRefunded,
   rejectStudentApplication,
   type ApplicationFilters,
   type ApproveApplicationInput,
@@ -38,6 +39,16 @@ export function useRejectStudentApplication(id: number) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: RejectApplicationInput) => rejectStudentApplication(id, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['student-applications'] })
+    },
+  })
+}
+
+export function useMarkDepositRefunded(id: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => markDepositRefunded(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['student-applications'] })
     },

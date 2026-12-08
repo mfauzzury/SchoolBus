@@ -44,25 +44,27 @@ test.describe.serial('Parent enrollment golden path', () => {
     await expect(page.locator('td:has-text("Route A")')).toBeVisible()
   })
 
-  test('parent registers via the operator code and submits an application', async ({ page }) => {
+  test('parent registers via the operator code with a child, which becomes an application', async ({ page }) => {
     await page.goto(`/register/${operatorCode}`)
     await verifyEmailViaUi(page, parentEmail)
     await page.fill('#full_name', 'Enroll Parent')
-    await page.fill('#ic_number', '900101-01-1111')
+    await page.click('button:has-text("Next")')
+    // Your children: only the IC / MyKid number is typed (dashes are added as you go);
+    // the date of birth and sex are read from it. No route has a school yet, so school is a text box.
+    await page.fill('#child_0_full_name', 'Child One')
+    await page.fill('#child_0_ic_number', '150101011111')
+    await expect(page.locator('#child_0_ic_number')).toHaveValue('150101-01-1111')
+    await expect(page.getByText('1 Jan 2015')).toBeVisible()
+    await page.fill('#child_0_school', 'SK Demo')
     await page.click('button:has-text("Next")')
     await page.fill('#phone', '0123456789')
-    await page.click('button:has-text("Next")')
-    await page.click('button:has-text("Next")') // emergency contact is optional
+    await page.click('button:has-text("Next")') // address is optional
     await page.fill('#password', 'password123')
     await page.click('button[type="submit"]:has-text("Register")')
     await expect(page).toHaveURL(/\/parent\/dashboard/)
 
-    await page.click('a:has-text("Enroll a child")')
-    await page.fill('#full_name', 'Child One')
-    await page.fill('#date_of_birth', '2015-01-01')
-    await page.fill('#school_name', 'SK Demo')
-    await page.click('button[type="submit"]:has-text("Submit application")')
-    await expect(page.getByText('Application submitted')).toBeVisible()
+    // The child is waiting for the operator to review.
+    await expect(page.locator('tr:has-text("Child One")')).toContainText('Pending review')
   })
 
   test('operator approves the application onto a route', async ({ page }) => {

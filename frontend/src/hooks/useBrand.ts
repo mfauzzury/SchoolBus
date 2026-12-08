@@ -35,7 +35,7 @@ export function useBrand() {
   return query.data ?? DEFAULT_BRAND
 }
 
-const DEFAULT_ICON = '/icons/favicon-32.png'
+const DEFAULT_ICON = '/favicon.svg'
 const DEFAULT_TOUCH_ICON = '/icons/apple-touch-icon.png'
 
 function setLink(rel: string, href: string, type?: string) {
@@ -45,7 +45,7 @@ function setLink(rel: string, href: string, type?: string) {
   if (type) link.type = type
 }
 
-/** Keeps the browser tab (icon and title) in step with the brand. Mounted once, near the root. */
+/** Keeps the browser tab icon in step with the brand (the title is set per page by RouteSeo). Mounted once, near the root. */
 export function BrandHead() {
   const brand = useBrand()
 
@@ -57,10 +57,9 @@ export function BrandHead() {
     }
 
     if (brand.icon_svg_url) setLink('icon', brand.icon_svg_url, 'image/svg+xml')
-    else setLink('icon', brand.icon_url ?? DEFAULT_ICON, brand.icon_url ? '' : 'image/png')
+    else setLink('icon', brand.icon_url ?? DEFAULT_ICON, brand.icon_url ? '' : 'image/svg+xml')
     // Phones want a PNG for the home-screen shortcut.
     setLink('apple-touch-icon', brand.icon_url ?? DEFAULT_TOUCH_ICON)
-    document.title = brand.name
   }, [brand])
 
   return null

@@ -23,6 +23,7 @@ class Student extends Model
         'pickup_stop_id',
         'full_name',
         'date_of_birth',
+        'ic_number',
         'gender',
         'avatar_path',
         'school_name',

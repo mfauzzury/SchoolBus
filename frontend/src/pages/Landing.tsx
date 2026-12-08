@@ -1,6 +1,7 @@
+import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, BadgePercent, CreditCard, FileText, ReceiptText } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -12,21 +13,31 @@ import {
 import { useMe } from '@/hooks/useAuth'
 import { OperatorCodeLookup } from '@/components/OperatorCodeLookup'
 import { cn } from '@/lib/utils'
-import heroPupils from '@/assets/landing/hero-pupils.webp'
+import phoneBillEn from '@/assets/landing/phone-bill-en.webp'
+import phoneBillMs from '@/assets/landing/phone-bill-ms.webp'
+import phoneReceiptEn from '@/assets/landing/phone-receipt-en.webp'
+import phoneReceiptMs from '@/assets/landing/phone-receipt-ms.webp'
 import journeyVan from '@/assets/landing/journey-van.webp'
 import getStartedPupils from '@/assets/landing/get-started-pupils.webp'
+import { useLocalePath } from '@/lib/locale'
 
-const capabilities = ['bilingual', 'transparency', 'discounts', 'receipts'] as const
+const capabilities = [
+  { key: 'transparency', icon: FileText },
+  { key: 'online', icon: CreditCard },
+  { key: 'discounts', icon: BadgePercent },
+  { key: 'receipts', icon: ReceiptText },
+] as const
+
+// Pictures of the real bill and receipt screens, filled with made-up names.
+const phoneScreens = {
+  en: { bill: phoneBillEn, receipt: phoneReceiptEn },
+  ms: { bill: phoneBillMs, receipt: phoneReceiptMs },
+} as const
 
 const journey = ['find', 'apply', 'approved', 'pay'] as const
 
 // Wikimedia Commons photos used on this page. The CC BY-SA licences require credit.
 const photoCredits = [
-  {
-    author: 'Uwe Aranas',
-    license: 'CC BY-SA 3.0',
-    href: 'https://commons.wikimedia.org/wiki/File:Kanibongan_Sabah_SK-Kanibongan-03.jpg',
-  },
   {
     author: 'Aero777',
     license: 'CC BY-SA 2.5 MY',
@@ -39,7 +50,16 @@ const photoCredits = [
   },
 ] as const
 
-const faqs = ['findOperator', 'billing', 'payment', 'changeDetails', 'receipts', 'security'] as const
+const faqs = [
+  'findOperator',
+  'prepare',
+  'deposit',
+  'billing',
+  'payment',
+  'changeDetails',
+  'receipts',
+  'security',
+] as const
 
 function LoggedInHero({ dashboardPath }: { dashboardPath: string }) {
   const { t } = useTranslation()
@@ -54,6 +74,19 @@ function LoggedInHero({ dashboardPath }: { dashboardPath: string }) {
         <ArrowRight />
       </Link>
     </section>
+  )
+}
+
+function PhoneFrame({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  return (
+    <div
+      className={cn(
+        'overflow-hidden rounded-[2rem] border-[6px] border-neutral-900 bg-white shadow-xl dark:border-neutral-700',
+        className,
+      )}
+    >
+      <img src={src} alt={alt} width={780} height={1400} className="block h-auto w-full" />
+    </div>
   )
 }
 
@@ -84,9 +117,11 @@ function ParentAccessCard() {
 }
 
 export function Landing() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const lp = useLocalePath()
   const { data: me, isLoading: meLoading } = useMe()
   const dashboardPath = me?.roles.includes('parent') ? '/parent/dashboard' : '/operator/dashboard'
+  const screens = phoneScreens[i18n.language.startsWith('ms') ? 'ms' : 'en']
 
   if (!meLoading && me) {
     return <LoggedInHero dashboardPath={dashboardPath} />
@@ -94,7 +129,7 @@ export function Landing() {
 
   return (
     <div className="mx-auto max-w-content px-4 lg:px-8">
-      <section className="flex flex-col gap-12 py-20">
+      <section className="flex flex-col gap-12 py-10 lg:py-12">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
           <div className="flex flex-col gap-5">
             <span className="flex items-center gap-2 text-xs font-bold tracking-wider text-primary uppercase">
@@ -102,38 +137,58 @@ export function Landing() {
               {t('landing.eyebrow')}
             </span>
             <h1 className="max-w-xl text-4xl leading-tight font-medium text-balance sm:text-5xl">
-              {t('landing.headline')}
+              {/* Keeps hyphenated words such as "sign-up" from splitting across two lines. */}
+              {t('landing.headline')
+                .split(' ')
+                .map((word, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && ' '}
+                    <span className="whitespace-nowrap">{word}</span>
+                  </Fragment>
+                ))}
             </h1>
             <p className="max-w-xl text-balance text-muted-foreground">{t('landing.subheadline')}</p>
 
-            <div className="flex flex-wrap gap-3 pt-2">
-              <a href="#get-started" className={buttonVariants({ size: 'lg' })}>
-                {t('landing.getStarted.title')}
-                <ArrowRight />
-              </a>
-              <a href="#journey" className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}>
-                {t('landing.seeHowItWorks')}
-              </a>
-            </div>
+            <Card className="mt-2 w-full max-w-md">
+              <CardHeader className="gap-1.5">
+                <CardTitle>{t('landing.parentCard.title')}</CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  {t('landing.parentCard.description')}
+                </p>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3">
+                <OperatorCodeLookup>
+                  <Link
+                    to="/login"
+                    className="text-center text-sm text-muted-foreground hover:text-foreground"
+                  >
+                    {t('landing.parentCard.alreadyRegistered')}
+                  </Link>
+                </OperatorCodeLookup>
+              </CardContent>
+            </Card>
+
+            <a href="#journey" className={cn(buttonVariants({ variant: 'link' }), 'self-start px-0')}>
+              {t('landing.seeHowItWorks')}
+              <ArrowRight />
+            </a>
           </div>
 
-          <img
-            src={heroPupils}
-            alt={t('landing.images.hero')}
-            fetchPriority="high"
-            className="aspect-[3/2] w-full rounded-2xl object-cover shadow-sm"
-          />
+          <div className="mx-auto flex w-full max-w-lg items-start justify-center gap-3 sm:gap-5">
+            <PhoneFrame src={screens.bill} alt={t('landing.images.billScreen')} className="w-1/2" />
+            <PhoneFrame
+              src={screens.receipt}
+              alt={t('landing.images.receiptScreen')}
+              className="mt-10 w-1/2"
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {capabilities.map((key, i) => (
-            <div key={key} className="flex flex-col gap-1 rounded-lg border p-3">
-              <span className="font-mono text-[0.68rem] text-primary">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <span className="text-sm text-muted-foreground">
-                {t(`landing.capabilities.${key}`)}
-              </span>
+          {capabilities.map(({ key, icon: Icon }) => (
+            <div key={key} className="flex flex-col gap-2 rounded-lg border p-3">
+              <Icon className="size-5 text-primary" aria-hidden />
+              <span className="text-sm">{t(`landing.capabilities.${key}`)}</span>
             </div>
           ))}
         </div>
@@ -196,7 +251,7 @@ export function Landing() {
             <ParentAccessCard />
             <p className="mt-4 text-center text-sm text-muted-foreground">
               {t('landing.operatorNudge')}{' '}
-              <Link to="/operators" className="font-medium text-foreground hover:text-primary">
+              <Link to={lp('/operators')} className="font-medium text-foreground hover:text-primary">
                 {t('marketingNav.operators')}
                 <ArrowRight className="inline size-3.5 align-[-2px]" />
               </Link>

@@ -43,12 +43,14 @@ export interface ParentProfile {
   relationship: 'father' | 'mother' | 'guardian' | null
   gender: 'male' | 'female' | null
   avatar_url: string | null
-  ic_number: string
+  /** No longer asked at signup; only parents who gave one earlier have it. */
+  ic_number: string | null
   phone: string
   email: string
   address_line1: string | null
   address_line2: string | null
   city: string | null
+  state: string | null
   postcode: string | null
   emergency_contact_name: string | null
   emergency_contact_relationship: string | null

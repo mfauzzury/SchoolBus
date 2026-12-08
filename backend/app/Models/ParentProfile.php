@@ -32,6 +32,7 @@ class ParentProfile extends Model
         'address_line1',
         'address_line2',
         'city',
+        'state',
         'postcode',
         'emergency_contact_name',
         'emergency_contact_relationship',
