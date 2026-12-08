@@ -757,7 +757,8 @@
       "payNotice": "Anda akan dibawa ke Billplz untuk membayar dengan selamat. Permohonan anda dihantar kepada operator selepas deposit dibayar.",
       "submitPay": "Daftar dan bayar RM {{amount}}",
       "accountCreated": "Akaun anda sudah sedia",
-      "openingPayment": "Membuka halaman pembayaran…"
+      "openingPayment": "Membuka halaman pembayaran…",
+      "agreementScroll": "Tatal ke bawah dalam kotak untuk membaca semuanya."
     },
     "operatorSignup": {
       "title": "Sediakan ruang kerja anda",

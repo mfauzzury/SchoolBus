@@ -523,7 +523,8 @@ export function Register() {
                 </p>
               )}
               <p className="font-medium">{terms.title}</p>
-              <TermsSections sections={terms.sections} />
+              <TermsSections title={terms.title} sections={terms.sections} />
+              <p className="-mt-2 text-xs text-muted-foreground">{t('auth.registerParent.agreementScroll')}</p>
 
               <label className="flex items-start gap-2 rounded-lg border p-3 text-sm font-medium">
                 <Checkbox

@@ -23,7 +23,7 @@ export function AgreementCard() {
         </p>
       </CardHeader>
       <CardContent>
-        <TermsSections sections={data.terms.sections} />
+        <TermsSections title={data.terms.title} sections={data.terms.sections} />
       </CardContent>
     </Card>
   )

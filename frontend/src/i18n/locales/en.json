@@ -750,15 +750,16 @@
       "childPackage": "Package",
       "childIcSummary": "Born {{date}} · {{sex}}",
       "selectSchool": "Select school",
-      "agreementHint": "Please read the terms of {{company}}, then tick the boxes to continue.",
-      "agreementChanged": "The terms were just updated. Please read them again and tick the boxes.",
+      "agreementHint": "Please read the terms of {{company}}, then tick the box to continue.",
+      "agreementChanged": "The terms were just updated. Please read them again and tick the box.",
       "agreementAccept": "I have read and agree to all of the terms above",
       "summaryTitle": "Your booking",
       "depositSummary": "Deposit: {{number}} × RM {{each}} = RM {{total}}",
       "payNotice": "You will go to Billplz to pay safely. Your application goes to the operator once the deposit is paid.",
       "submitPay": "Register and pay RM {{amount}}",
       "accountCreated": "Your account is ready",
-      "openingPayment": "Opening the payment page…"
+      "openingPayment": "Opening the payment page…",
+      "agreementScroll": "Scroll down inside the box to read everything."
     },
     "operatorSignup": {
       "title": "Set up your workspace",

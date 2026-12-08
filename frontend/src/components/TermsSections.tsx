@@ -1,25 +1,42 @@
-import { ChevronDown } from 'lucide-react'
 import type { TermsSection } from '@/api/terms'
+import { cn } from '@/lib/utils'
 
 /**
- * An agreement as a list of sections that open and close, so a long one is easy
- * to move through on a phone. The text is plain text (never HTML): line breaks
- * are kept, and nothing the operator types can run as code.
+ * An agreement shown as one box of a fixed height that scrolls, with every section
+ * in order. The text is plain text (never HTML): line breaks are kept, and nothing
+ * the operator types can run as code.
  */
-export function TermsSections({ sections }: { sections: TermsSection[] }) {
+export function TermsSections({
+  title,
+  sections,
+  className,
+}: {
+  /** Names the box for screen readers. */
+  title: string
+  sections: TermsSection[]
+  className?: string
+}) {
   return (
-    <div className="flex flex-col gap-2">
-      {sections.map((section, index) => (
-        <details key={index} className="group rounded-lg border" open={index === 0}>
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-sm font-medium select-none">
-            <span>{section.title}</span>
-            <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
-          </summary>
-          <p className="border-t px-3 py-2.5 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
-            {section.body}
-          </p>
-        </details>
-      ))}
+    <div
+      role="region"
+      aria-label={title}
+      // Focusable so the keyboard can scroll it.
+      tabIndex={0}
+      className={cn(
+        'h-80 overflow-y-auto rounded-lg border bg-muted/20 p-3 text-sm leading-relaxed focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        className,
+      )}
+    >
+      <div className="flex flex-col gap-4">
+        {sections.map((section, index) => (
+          <section key={index} className="flex flex-col gap-1.5">
+            <h3 className="font-medium">
+              {index + 1}. {section.title}
+            </h3>
+            <p className="whitespace-pre-line text-muted-foreground">{section.body}</p>
+          </section>
+        ))}
+      </div>
     </div>
   )
 }
