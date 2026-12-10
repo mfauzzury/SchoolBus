@@ -1,4 +1,5 @@
-import { View, Text, Pressable, ActivityIndicator, StyleSheet, FlatList, Image, Linking, Alert } from 'react-native'
+import { View, Text, Pressable, ActivityIndicator, StyleSheet, FlatList, Linking, Alert } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { openDirections } from '../../../../src/lib/maps'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -7,6 +8,10 @@ import { useTripTracking, type SharingState } from '../../../../src/hooks/useTri
 import { queueStatus } from '../../../../src/lib/boardingQueue'
 import { stopTracking } from '../../../../src/lib/tripTracking'
 import type { RosterStudent, StudentStatus, TripDirection } from '../../../../src/api/trips'
+import { BigButton, BrandHeader, cardStyle, Notice, RoundButton } from '../../../../src/components/driver'
+import { StudentPhoto } from '../../../../src/components/StudentPhoto'
+import { Badge, EmptyState } from '../../../../src/components/ui'
+import { formatTime } from '../../../../src/lib/format'
 import { colors } from '../../../../src/theme'
 
 /**
@@ -27,7 +32,7 @@ const WORDS: Record<
     secondDone: 'at school',
   },
   dropoff: {
-    title: 'Afternoon dropoff',
+    title: 'Afternoon drop-off',
     first: 'On the bus',
     second: 'Dropped off',
     firstDone: 'on the bus',
@@ -47,7 +52,23 @@ function transitLine(student: RosterStudent): string {
   return `Pick up at ${transit.center_name}${time} → ${to}`
 }
 
-function StudentRow({
+/** A small button for something beside the main job: calling or finding the way. */
+function Chip({ icon, label, onPress }: { icon: 'call' | 'navigate'; label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={6}
+      style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
+      onPress={onPress}
+    >
+      <Ionicons name={icon} size={16} color={colors.text} />
+      <Text style={styles.chipText}>{label}</Text>
+    </Pressable>
+  )
+}
+
+function StudentCard({
   student,
   direction,
   onSet,
@@ -59,88 +80,74 @@ function StudentRow({
   const words = WORDS[direction]
   const classLine = [student.class_name, student.teacher_name].filter(Boolean).join(' · ')
   const done = student.status === 'alighted' || student.status === 'absent'
+  const { transit } = student
+  const hasPin = transit?.latitude != null && transit.longitude != null
 
   return (
-    <View style={[styles.studentRow, done && styles.studentRowDone]}>
-      {student.avatar_url ? (
-        <Image source={{ uri: student.avatar_url }} style={styles.avatar} />
-      ) : (
-        <View style={[styles.avatar, styles.avatarFallback]}>
-          <Text style={styles.avatarInitial}>{student.full_name.charAt(0).toUpperCase()}</Text>
+    <View style={[styles.card, done && styles.cardDone]}>
+      <View style={styles.cardTop}>
+        <StudentPhoto student={student} />
+        <View style={styles.studentInfo}>
+          <Text style={styles.studentName}>{student.full_name}</Text>
+          {!transit && <Text style={styles.detail}>{student.pickup_stop?.name ?? 'No stop given'}</Text>}
+          {classLine !== '' && <Text style={styles.detail}>{classLine}</Text>}
+        </View>
+        {student.status === 'boarded' && <Badge label="On the bus" tone="warning" />}
+        {student.status === 'alighted' && <Badge label={words.second} tone="success" />}
+        {student.status === 'absent' && <Badge label="Not coming" />}
+      </View>
+
+      {transit && (
+        <View style={styles.transitBox}>
+          <Text style={styles.transitTag}>TRANSIT</Text>
+          <Text style={styles.transitText}>{transitLine(student)}</Text>
         </View>
       )}
 
-      <View style={styles.studentInfo}>
-        <Text style={styles.studentName}>{student.full_name}</Text>
-        {student.transit ? (
-          <View style={styles.transitBox}>
-            <Text style={styles.transitTag}>TRANSIT</Text>
-            <Text style={styles.transitText}>{transitLine(student)}</Text>
-            {student.transit.latitude != null && student.transit.longitude != null && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Directions to ${student.transit.center_name}`}
-                hitSlop={8}
-                style={styles.directions}
-                onPress={() => openDirections(student.transit!.latitude!, student.transit!.longitude!, student.transit!.center_name)}
-              >
-                <Ionicons name="navigate" size={14} color="white" />
-                <Text style={styles.directionsText}>Directions</Text>
-              </Pressable>
-            )}
-          </View>
-        ) : (
-          <Text style={styles.stopName}>{student.pickup_stop?.name ?? 'No stop assigned'}</Text>
-        )}
-        {classLine !== '' && <Text style={styles.stopName}>{classLine}</Text>}
-        {!!student.school_phone && (
-          <Pressable onPress={() => Linking.openURL(`tel:${student.school_phone}`)}>
-            <Text style={styles.schoolPhone}>Call school · {student.school_phone}</Text>
-          </Pressable>
-        )}
-      </View>
+      {!done && (hasPin || !!student.school_phone) && (
+        <View style={styles.chips}>
+          {!!student.school_phone && (
+            <Chip icon="call" label="Call school" onPress={() => void Linking.openURL(`tel:${student.school_phone}`)} />
+          )}
+          {hasPin && (
+            <Chip
+              icon="navigate"
+              label="Directions"
+              onPress={() => openDirections(transit.latitude!, transit.longitude!, transit.center_name)}
+            />
+          )}
+        </View>
+      )}
 
-      <View style={styles.actions}>
-        {student.status === 'waiting' && (
-          <>
-            <Pressable style={styles.primaryButton} onPress={() => onSet('boarded')}>
-              <Text style={styles.primaryButtonText}>{words.first}</Text>
-            </Pressable>
-            <Pressable hitSlop={8} onPress={() => onSet('absent')}>
-              <Text style={styles.link}>Not coming</Text>
-            </Pressable>
-          </>
-        )}
-
-        {student.status === 'boarded' && (
-          <>
-            <Pressable style={[styles.primaryButton, styles.secondStep]} onPress={() => onSet('alighted')}>
-              <Text style={[styles.primaryButtonText, styles.secondStepText]}>{words.second}</Text>
-            </Pressable>
-            <Pressable hitSlop={8} onPress={() => onSet('waiting')}>
-              <Text style={styles.link}>Undo</Text>
-            </Pressable>
-          </>
-        )}
-
-        {student.status === 'alighted' && (
-          <>
-            <Text style={styles.doneBadge}>✓ {words.second}</Text>
-            <Pressable hitSlop={8} onPress={() => onSet('boarded')}>
-              <Text style={styles.link}>Undo</Text>
-            </Pressable>
-          </>
-        )}
-
-        {student.status === 'absent' && (
-          <>
-            <Text style={styles.absentBadge}>Not coming</Text>
-            <Pressable hitSlop={8} onPress={() => onSet('waiting')}>
-              <Text style={styles.link}>Undo</Text>
-            </Pressable>
-          </>
-        )}
-      </View>
+      {student.status === 'waiting' && (
+        <View style={styles.actions}>
+          <BigButton label="Not coming" kind="plain" onPress={() => onSet('absent')} style={styles.minorAction} />
+          <BigButton label={words.first} icon="checkmark" onPress={() => onSet('boarded')} style={styles.mainAction} />
+        </View>
+      )}
+      {student.status === 'boarded' && (
+        <View style={styles.actions}>
+          <BigButton label="Undo" kind="plain" onPress={() => onSet('waiting')} style={styles.minorAction} />
+          <BigButton
+            label={words.second}
+            icon="checkmark-done"
+            kind="yellow"
+            onPress={() => onSet('alighted')}
+            style={styles.mainAction}
+          />
+        </View>
+      )}
+      {done && (
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={10}
+          style={styles.undo}
+          onPress={() => onSet(student.status === 'absent' ? 'waiting' : 'boarded')}
+        >
+          <Ionicons name="arrow-undo" size={16} color={colors.muted} />
+          <Text style={styles.undoText}>Undo</Text>
+        </Pressable>
+      )}
     </View>
   )
 }
@@ -163,44 +170,31 @@ function summaryLine(students: RosterStudent[], direction: TripDirection): strin
 
 /** Tells the driver, in plain words, whether parents can see the bus. */
 function SharingStatus({ state, onRetry }: { state: SharingState; onRetry: () => void }) {
-  if (state === 'sharing') {
-    return (
-      <View style={[styles.sharing, { backgroundColor: colors.successSoft }]}>
-        <Text style={[styles.sharingText, { color: colors.success }]}>Parents can see the bus on the map.</Text>
-      </View>
-    )
-  }
-
-  if (state === 'starting') {
-    return (
-      <View style={[styles.sharing, { backgroundColor: colors.surface }]}>
-        <Text style={[styles.sharingText, { color: colors.muted }]}>Turning on location…</Text>
-      </View>
-    )
-  }
+  if (state === 'sharing') return <Notice tone="good" icon="location" text="Parents can see the bus on the map." />
+  if (state === 'starting') return <Notice tone="wait" icon="location-outline" text="Turning on location…" />
 
   return (
-    <View style={[styles.sharing, { backgroundColor: colors.dangerSoft }]}>
-      <Text style={[styles.sharingText, { color: colors.danger }]}>
-        {state === 'denied'
+    <Notice
+      tone="bad"
+      icon="warning"
+      text={
+        state === 'denied'
           ? 'Location is off, so parents cannot see the bus. Please allow location for this app.'
-          : 'Could not turn on location. Parents cannot see the bus.'}
-      </Text>
-      <View style={styles.sharingActions}>
+          : 'Could not turn on location. Parents cannot see the bus.'
+      }
+    >
+      <View style={styles.actions}>
         {state === 'denied' && (
-          <Pressable onPress={() => Linking.openSettings()}>
-            <Text style={styles.sharingLink}>Open settings</Text>
-          </Pressable>
+          <BigButton label="Settings" kind="redPlain" onPress={() => void Linking.openSettings()} style={styles.mainAction} />
         )}
-        <Pressable onPress={onRetry}>
-          <Text style={styles.sharingLink}>Try again</Text>
-        </Pressable>
+        <BigButton label="Try again" kind="red" onPress={onRetry} style={styles.mainAction} />
       </View>
-    </View>
+    </Notice>
   )
 }
 
 export default function TripScreen() {
+  const insets = useSafeAreaInsets()
   const { id } = useLocalSearchParams<{ id: string }>()
   const tripId = Number(id)
 
@@ -220,9 +214,13 @@ export default function TripScreen() {
         .map(({ student }) => student)
     : undefined
 
-  const confirmEndTrip = () => {
-    const notFinished = (students ?? []).filter((s) => s.status === 'waiting' || s.status === 'boarded').length
+  const notFinished = (students ?? []).filter((s) => s.status === 'waiting' || s.status === 'boarded').length
+  // Share of the work done: each child is two steps, or none to do if not coming.
+  const coming = (students ?? []).filter((s) => s.status !== 'absent')
+  const steps = coming.reduce((sum, s) => sum + (s.status === 'alighted' ? 2 : s.status === 'boarded' ? 1 : 0), 0)
+  const progress = coming.length ? steps / (coming.length * 2) : 0
 
+  const confirmEndTrip = () => {
     Alert.alert(
       'End this trip?',
       notFinished > 0
@@ -239,6 +237,7 @@ export default function TripScreen() {
                 await stopTracking()
                 router.back()
               },
+              onError: () => Alert.alert('Trip not ended', 'Check your internet and try again.'),
             }),
         },
       ],
@@ -246,104 +245,125 @@ export default function TripScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()}>
-          <Text style={styles.back}>‹ Today</Text>
-        </Pressable>
-        <Pressable style={styles.endButton} onPress={confirmEndTrip} disabled={endTrip.isPending}>
-          <Text style={styles.endButtonText}>{endTrip.isPending ? 'Ending…' : 'End trip'}</Text>
-        </Pressable>
-      </View>
-
-      <Text style={styles.title}>{trip ? `${WORDS[direction].title} · ${trip.route.name}` : 'Trip'}</Text>
-      {students && students.length > 0 && <Text style={styles.summary}>{summaryLine(students, direction)}</Text>}
-
-      {unsent > 0 && (
-        <View style={[styles.sharing, { backgroundColor: colors.warning + '22' }]}>
-          <Text style={[styles.sharingText, { color: colors.warning }]}>
-            {unsent === 1 ? '1 tap is' : `${unsent} taps are`} waiting for signal. It will be sent by itself.
-          </Text>
+    <View style={styles.screen}>
+      <BrandHeader>
+        <View style={styles.headerRow}>
+          <RoundButton icon="chevron-back" label="Back to today's trips" onPress={() => router.back()} />
+          <View style={styles.headerText}>
+            <Text style={styles.title}>{trip ? WORDS[direction].title : 'Trip'}</Text>
+            <Text style={styles.routeName}>{trip?.route.name}</Text>
+          </View>
         </View>
-      )}
-
-      {inProgress && <SharingStatus state={sharing.state} onRetry={sharing.retry} />}
+        {students && students.length > 0 && (
+          <View style={styles.progressBlock}>
+            <Text style={styles.summary}>{summaryLine(students, direction)}</Text>
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${Math.round(progress * 100)}%` }]} />
+            </View>
+          </View>
+        )}
+      </BrandHeader>
 
       {isLoading ? (
-        <ActivityIndicator style={styles.center} />
-      ) : isError ? (
-        <Text style={styles.center}>Could not load the list of children.</Text>
+        <ActivityIndicator style={styles.loading} size="large" color={colors.text} />
       ) : (
         <FlatList
+          style={styles.flex}
           data={sorted}
           keyExtractor={(student) => String(student.id)}
           renderItem={({ item }) => (
-            <StudentRow student={item} direction={direction} onSet={(status) => queueStatus(tripId, item.id, status)} />
+            <StudentCard student={item} direction={direction} onSet={(status) => queueStatus(tripId, item.id, status)} />
           )}
-          ListEmptyComponent={<Text style={styles.center}>No children on this route yet.</Text>}
+          contentContainerStyle={styles.list}
+          ListHeaderComponent={
+            <View style={styles.notices}>
+              {inProgress && <SharingStatus state={sharing.state} onRetry={sharing.retry} />}
+              {unsent > 0 && (
+                <Notice
+                  tone="wait"
+                  icon="cloud-offline-outline"
+                  text={`${unsent === 1 ? '1 tap is' : `${unsent} taps are`} waiting for signal. It will be sent by itself.`}
+                />
+              )}
+            </View>
+          }
+          ListEmptyComponent={
+            isError ? (
+              <EmptyState icon="cloud-offline-outline" title="Could not load the children" body="Check your internet." />
+            ) : (
+              <EmptyState icon="people-outline" title="No children on this route yet" />
+            )
+          }
         />
+      )}
+
+      {trip && (
+        <View style={[styles.bottomBar, { paddingBottom: insets.bottom + 12 }]}>
+          {inProgress ? (
+            <BigButton
+              label="End trip"
+              icon="stop-circle"
+              kind={students && notFinished === 0 ? 'red' : 'redPlain'}
+              busy={endTrip.isPending}
+              onPress={confirmEndTrip}
+            />
+          ) : (
+            <Text style={styles.ended}>
+              {trip.ended_at ? `Trip ended at ${formatTime(trip.ended_at)}` : 'This trip is not running.'}
+            </Text>
+          )}
+        </View>
       )}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingTop: 64, paddingHorizontal: 20 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  back: { fontSize: 15, color: '#f59e0b', fontWeight: '600' },
-  endButton: { backgroundColor: '#dc2626', borderRadius: 8, paddingVertical: 8, paddingHorizontal: 14 },
-  endButtonText: { color: 'white', fontWeight: '600', fontSize: 13 },
-  title: { fontSize: 20, fontWeight: '700', color: colors.text },
-  summary: { fontSize: 14, color: colors.muted, marginTop: 2, marginBottom: 16 },
-  center: { textAlign: 'center', marginTop: 40, color: '#6b7280' },
-  sharing: { borderRadius: 8, padding: 12, marginBottom: 12, gap: 8 },
-  sharingText: { fontSize: 14, fontWeight: '500' },
-  sharingActions: { flexDirection: 'row', gap: 20 },
-  sharingLink: { fontSize: 14, fontWeight: '700', color: colors.text, textDecorationLine: 'underline' },
-  studentRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#e5e7eb',
-  },
-  studentRowDone: { opacity: 0.6 },
-  avatar: { width: 44, height: 44, borderRadius: 22 },
-  avatarFallback: { backgroundColor: '#f3f4f6', alignItems: 'center', justifyContent: 'center' },
-  avatarInitial: { fontSize: 18, fontWeight: '700', color: '#6b7280' },
+  screen: { flex: 1, backgroundColor: colors.surface },
+  flex: { flex: 1 },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  headerText: { flex: 1 },
+  title: { fontSize: 22, fontWeight: '800', color: colors.text },
+  routeName: { fontSize: 14, color: '#3f3f46' },
+  progressBlock: { gap: 6 },
+  summary: { fontSize: 15, fontWeight: '700', color: colors.text },
+  track: { height: 10, borderRadius: 5, backgroundColor: '#ffffffaa', overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: 5, backgroundColor: colors.text },
+  loading: { flex: 1 },
+  list: { padding: 16, gap: 12 },
+  notices: { gap: 10 },
+  card: cardStyle,
+  cardDone: { opacity: 0.65 },
+  cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   studentInfo: { flex: 1, gap: 2 },
-  schoolPhone: { fontSize: 13, color: '#f59e0b', fontWeight: '600', marginTop: 2 },
-  studentName: { fontSize: 16, fontWeight: '600' },
-  stopName: { fontSize: 13, color: '#6b7280' },
-  transitBox: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  transitTag: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#92400e',
-    backgroundColor: '#fef3c7',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-    overflow: 'hidden',
-  },
-  transitText: { fontSize: 13, fontWeight: '700', color: '#92400e', flexShrink: 1 },
-  directions: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#111827', borderRadius: 6, paddingVertical: 4, paddingHorizontal: 8 },
-  directionsText: { color: 'white', fontSize: 12, fontWeight: '700' },
-  actions: { alignItems: 'center', gap: 8, minWidth: 104 },
-  primaryButton: {
-    backgroundColor: '#111827',
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    alignSelf: 'stretch',
+  studentName: { fontSize: 18, fontWeight: '800', color: colors.text },
+  detail: { fontSize: 14, color: colors.muted },
+  transitBox: { backgroundColor: colors.primarySoft, borderRadius: 10, padding: 10, gap: 2 },
+  transitTag: { fontSize: 11, fontWeight: '800', color: '#92400e', letterSpacing: 0.5 },
+  transitText: { fontSize: 15, fontWeight: '700', color: '#92400e' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
+    minHeight: 40,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    backgroundColor: '#f3f4f6',
   },
-  primaryButtonText: { color: 'white', fontWeight: '700', fontSize: 14 },
-  secondStep: { backgroundColor: '#f59e0b' },
-  secondStepText: { color: '#111827' },
-  link: { fontSize: 13, color: colors.muted, textDecorationLine: 'underline' },
-  doneBadge: { color: colors.success, fontWeight: '700', fontSize: 14 },
-  absentBadge: { color: colors.muted, fontWeight: '700', fontSize: 14 },
+  chipText: { fontSize: 14, fontWeight: '700', color: colors.text },
+  pressed: { opacity: 0.7 },
+  actions: { flexDirection: 'row', gap: 10 },
+  minorAction: { flex: 2 },
+  mainAction: { flex: 3 },
+  undo: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 4 },
+  undoText: { fontSize: 15, fontWeight: '700', color: colors.muted },
+  bottomBar: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    backgroundColor: colors.background,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  ended: { textAlign: 'center', fontSize: 16, fontWeight: '700', color: colors.muted, paddingVertical: 8 },
 })

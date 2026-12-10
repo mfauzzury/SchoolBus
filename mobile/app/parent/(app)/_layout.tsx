@@ -9,7 +9,8 @@ type IconName = keyof typeof Ionicons.glyphMap
 
 function tabIcon(active: IconName, inactive: IconName) {
   return ({ focused, color, size }: { focused: boolean; color: ColorValue; size: number }) => (
-    <Ionicons name={focused ? active : inactive} color={color} size={size} />
+    // React Native's colour type also allows "none"; the tab bar always passes a real one.
+    <Ionicons name={focused ? active : inactive} color={color as string} size={size} />
   )
 }
 

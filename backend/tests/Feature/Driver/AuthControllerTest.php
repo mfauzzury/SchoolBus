@@ -144,4 +144,31 @@ class AuthControllerTest extends TestCase
             ->getJson('/api/me')
             ->assertStatus(401);
     }
+
+    public function test_wrong_pins_are_limited_per_driver(): void
+    {
+        $this->provisionDriver(['operator_code' => '90080']);
+        $attempt = fn (string $phone, string $pin) => $this->postJson('/api/driver/login', [
+            'operator_code' => '90080',
+            'phone' => $phone,
+            'pin' => $pin,
+        ]);
+
+        foreach (range(1, 5) as $ignored) {
+            $attempt('0123456789', '0000')->assertStatus(422);
+        }
+
+        // Writing the number differently is not a fresh allowance, and even the right PIN waits.
+        $attempt('012-345 6789', '1234')->assertStatus(429);
+    }
+
+    public function test_driver_account_cannot_sign_in_on_the_web(): void
+    {
+        $this->provisionDriver(['operator_code' => '90090']);
+        $driver = \App\Models\User::where('email', 'like', '%.drivers.bassekolah.internal')->firstOrFail();
+
+        $this->fromFrontend()->postJson('/api/login', ['email' => $driver->email, 'password' => '1234'])
+            ->assertStatus(422);
+        $this->assertGuest('web');
+    }
 }

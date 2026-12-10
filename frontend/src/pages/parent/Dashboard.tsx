@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { PhotoReminder } from '@/components/parent/PhotoReminder'
 import { ProfileNudge } from '@/components/parent/ProfileNudge'
 import { formatAddress, whatsappLink } from '@/lib/contact'
 import { BusFront, Receipt } from 'lucide-react'
@@ -107,7 +108,7 @@ export function ParentDashboard() {
   const { data: trips } = useParentTrips()
   const riders = (trips ?? [])
     .filter((trip) => trip.status === 'active')
-    .flatMap((trip) => trip.students.filter((student) => !student.alighted_at))
+    .flatMap((trip) => trip.students.filter((student) => !student.alighted_at && !student.absent))
   const pendingOrRejected = (applications ?? []).filter((app) => app.status !== 'approved')
   const [detailStudent, setDetailStudent] = useState<Student | null>(null)
   const studentsPager = usePagination(students ?? [])
@@ -130,6 +131,8 @@ export function ParentDashboard() {
       )}
 
       <ProfileNudge />
+
+      <PhotoReminder students={students ?? []} />
 
       {FEATURES.parentTrack && riders.length > 0 && (
         <Card>

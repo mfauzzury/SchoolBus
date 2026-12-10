@@ -34,7 +34,7 @@ class TripController extends Controller
             foreach (['pickup', 'dropoff'] as $direction) {
                 $trip = Trip::where('route_id', $route->id)
                     ->where('direction', $direction)
-                    ->whereDate('created_at', today())
+                    ->onLocalDay()
                     ->first();
 
                 if (! $trip) {

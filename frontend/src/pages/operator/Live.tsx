@@ -46,7 +46,7 @@ function TripRow({
   const { time, ago } = useTimeFormat()
   const ref = useRef<HTMLButtonElement>(null)
   const signal = signalState(trip.location, now)
-  const total = trip.roster_count ?? trip.students.length
+  const total = trip.students.length
   const boarded = trip.students.filter((s) => s.boarded_at).length
   const onMap = trip.status === 'active' && trip.location != null
 
@@ -73,7 +73,7 @@ function TripRow({
         </Badge>
       </div>
       <p className="truncate text-xs text-muted-foreground">
-        {trip.driver?.full_name ?? '—'} · {trip.bus?.plate_number ?? '—'}
+        {t(`tracking.direction.${trip.direction}`)} · {trip.driver?.full_name ?? '—'} · {trip.bus?.plate_number ?? '—'}
       </p>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
         <span className="flex items-center gap-1 text-muted-foreground">
@@ -206,7 +206,9 @@ export function OperatorLive() {
                 />
               ))
             ) : (
-              <p className="p-4 text-sm text-muted-foreground">{t('tracking.operator.noTrips')}</p>
+              <p className="p-4 text-sm text-muted-foreground">
+                {t(all.length ? 'tracking.operator.noTrips' : 'tracking.operator.noTripsToday')}
+              </p>
             )}
           </div>
         </div>

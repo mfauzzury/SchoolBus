@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { CameraOff } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -45,20 +46,53 @@ const invoiceVariant: Record<string, 'success' | 'info' | 'outline' | 'destructi
   void: 'outline',
 }
 
+type PhotoFilter = typeof ALL | 'with' | 'without'
+
+/** A count that is also the way to see who is counted. */
+function StatTile({ label, value, selected, onClick }: { label: string; value: number; selected: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={cn(
+        'flex flex-col items-start gap-1 rounded-xl border p-4 text-left transition-colors hover:bg-muted/60',
+        selected && 'border-primary bg-primary/10 hover:bg-primary/10',
+      )}
+    >
+      <span className="text-2xl font-medium">{value}</span>
+      <span className="text-sm text-muted-foreground">{label}</span>
+    </button>
+  )
+}
+
 export function Students() {
   const { t } = useTranslation()
   const { data: routes } = useRoutes()
   const [routeId, setRouteId] = useState(ALL)
   const [status, setStatus] = useState(ALL)
   const [search, setSearch] = useState('')
+  const [photo, setPhoto] = useState<PhotoFilter>(ALL)
 
+  // Status is filtered here, so the counts at the top do not change with it.
   const { data: students, isLoading } = useOperatorStudents({
     route_id: routeId !== ALL ? Number(routeId) : undefined,
-    status: status !== ALL ? status : undefined,
   })
+  // Counted over children who ride: a photo is only missed for them.
+  const riding = (students ?? []).filter((s) => s.enrollment_status === 'active')
+  const withPhoto = riding.filter((s) => s.avatar_url).length
+
+  // A tile lists exactly the children it counts.
+  const showRiding = (next: PhotoFilter) => {
+    setStatus('active')
+    setPhoto(next)
+    setSearch('')
+  }
 
   const query = search.trim().toLowerCase()
   const filteredStudents = (students ?? []).filter((student) => {
+    if (status !== ALL && student.enrollment_status !== status) return false
+    if (photo !== ALL && Boolean(student.avatar_url) !== (photo === 'with')) return false
     if (!query) return true
     return (
       student.full_name.toLowerCase().includes(query) ||
@@ -71,7 +105,7 @@ export function Students() {
 
   useEffect(() => {
     setPage(1)
-  }, [routeId, status, search, setPage])
+  }, [routeId, status, search, photo, setPage])
 
   return (
     <div className="flex flex-col gap-6">
@@ -80,6 +114,30 @@ export function Students() {
           <CardTitle>{t('operator.students.title')}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-3 gap-3">
+              <StatTile
+                label={t('operator.students.statRiding')}
+                value={riding.length}
+                selected={status === 'active' && photo === ALL}
+                onClick={() => showRiding(ALL)}
+              />
+              <StatTile
+                label={t('operator.students.statWithPhoto')}
+                value={withPhoto}
+                selected={status === 'active' && photo === 'with'}
+                onClick={() => showRiding('with')}
+              />
+              <StatTile
+                label={t('operator.students.statNoPhoto')}
+                value={riding.length - withPhoto}
+                selected={status === 'active' && photo === 'without'}
+                onClick={() => showRiding('without')}
+              />
+            </div>
+            <p className="text-sm text-muted-foreground">{t('operator.students.photoHint')}</p>
+          </div>
+
           <div className="flex flex-wrap items-end gap-4">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="search">{t('common.search')}</Label>
@@ -121,7 +179,10 @@ export function Students() {
                   withdrawn: t('common.status.withdrawn'),
                 }}
                 value={status}
-                onValueChange={(v) => setStatus(v ?? ALL)}
+                onValueChange={(v) => {
+                  setStatus(v ?? ALL)
+                  setPhoto(ALL)
+                }}
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -161,11 +222,23 @@ export function Students() {
                   return (
                     <TableRow key={student.id}>
                       <TableCell>
-                        <div className="flex flex-col">
-                          <Link to={`/operator/students/${student.id}`} className="font-medium hover:text-primary">
-                            {student.full_name}
-                          </Link>
-                          <span className="text-xs text-muted-foreground">{student.school_name}</span>
+                        <div className="flex items-center gap-3">
+                          {student.avatar_url ? (
+                            <img src={student.avatar_url} alt="" className="size-9 shrink-0 rounded-full border object-cover" />
+                          ) : (
+                            <span
+                              title={t('operator.students.statNoPhoto')}
+                              className="flex size-9 shrink-0 items-center justify-center rounded-full border border-dashed text-muted-foreground"
+                            >
+                              <CameraOff className="size-4" />
+                            </span>
+                          )}
+                          <div className="flex flex-col">
+                            <Link to={`/operator/students/${student.id}`} className="font-medium hover:text-primary">
+                              {student.full_name}
+                            </Link>
+                            <span className="text-xs text-muted-foreground">{student.school_name}</span>
+                          </div>
                         </div>
                       </TableCell>
                       <TableCell>

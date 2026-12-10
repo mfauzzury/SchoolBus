@@ -9,9 +9,11 @@ export interface Staff {
   license_expiry_date: string | null
   status: 'active' | 'inactive'
   avatar_url: string | null
+  /** Set once the driver has been given a PIN for the driver app. */
+  user_id: number | null
 }
 
-export type StaffInput = Omit<Staff, 'id' | 'avatar_url'>
+export type StaffInput = Omit<Staff, 'id' | 'avatar_url' | 'user_id'>
 
 export async function listStaff(role?: 'driver' | 'conductor'): Promise<Staff[]> {
   const { data } = await apiClient.get<Staff[]>('/api/operator/staff', {
@@ -32,6 +34,11 @@ export async function updateStaff(id: number, input: Partial<StaffInput>): Promi
 
 export async function deleteStaff(id: number): Promise<void> {
   await apiClient.delete(`/api/operator/staff/${id}`)
+}
+
+/** Gives a driver their driver app login, or changes its PIN. */
+export async function setDriverPin(id: number, pin: string): Promise<void> {
+  await apiClient.post(`/api/operator/staff/${id}/login`, { pin })
 }
 
 export async function uploadStaffAvatar(id: number, file: File): Promise<Staff> {

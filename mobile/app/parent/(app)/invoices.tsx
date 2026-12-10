@@ -104,7 +104,7 @@ export default function InvoicesScreen() {
           <EmptyState icon="receipt-outline" title="No invoices yet" />
         )
       }
-      refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
+      refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} />}
     />
   )
 }

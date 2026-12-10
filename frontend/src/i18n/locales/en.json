@@ -228,6 +228,7 @@
     "profile": "Profile",
     "track": "Track",
     "live": "Live",
+    "tracker": "Tracker",
     "transitCenters": "Transit centers & fares",
     "settingsTerms": "Terms & consent"
   },
@@ -1700,6 +1701,13 @@
       "deleteConfirm": "Delete {{plate}}?"
     },
     "staff": {
+      "pin": "Driver app PIN (4 numbers)",
+      "newPin": "New PIN (leave empty to keep the old one)",
+      "pinHelp": "The driver signs in to the driver app with Operator ID {{code}}, their phone number and this PIN.",
+      "pinFourNumbers": "The PIN must be 4 numbers.",
+      "pinSet": "PIN set",
+      "noPin": "No PIN yet",
+      "saveFailed": "Could not save. Try again.",
       "searchPlaceholder": "Search by name or phone",
       "allRoles": "All roles",
       "title": "Staff",
@@ -1791,6 +1799,10 @@
       "parent": "Parent",
       "package": "Package",
       "latestInvoice": "Latest invoice",
+      "statRiding": "Children riding",
+      "statWithPhoto": "With photo",
+      "statNoPhoto": "No photo yet",
+      "photoHint": "Drivers use the photo to know each child. Parents add it under My children.",
       "noStudents": "No students enrolled yet.",
       "noResults": "No students match your search.",
       "searchPlaceholder": "Search by student, parent, or school",
@@ -2216,6 +2228,9 @@
     },
     "dashboard": {
       "welcome": "Welcome, {{name}}",
+      "photoTitle": "Add your child's photo",
+      "photoBody": "The bus driver uses it to recognise your child.",
+      "addPhoto": "Add photo of {{name}}",
       "myChildren": "My children",
       "enrollAChild": "Enroll a child",
       "noChildren": "No children enrolled yet. Click \"Enroll a child\" to get started.",
@@ -2417,7 +2432,8 @@
       "waiting": "Waiting to board",
       "notBoarded": "Did not board",
       "boarded": "Boarded at {{time}}",
-      "alighted": "Dropped off at {{time}}"
+      "alighted": "Dropped off at {{time}}",
+      "absent": "Not coming today"
     },
     "signal": {
       "live": "Live · updated {{ago}}",
@@ -2438,14 +2454,18 @@
     "waitingGpsBody": "Waiting for the first location from the bus. This usually takes a few seconds.",
     "completedTitle": "Trip completed",
     "completedBody": "The trip ended at {{time}}. The bus is no longer being tracked.",
+    "droppedTitle": "Dropped off",
+    "droppedBody": "Your child got off the bus at {{time}}.",
+    "absentTitle": "Not coming today",
+    "absentBody": "The driver marked your child as not coming on this trip. Call the driver if that is wrong.",
     "noTripsTitle": "No trips today",
-    "noTripsBody": "None of your children are on a bus trip today.",
+    "noTripsBody": "The bus appears here once the driver starts the trip.",
     "dashboardCard": {
       "onTheWay": "{{name}}'s bus is on the way",
       "track": "Track bus"
     },
     "operator": {
-      "title": "Live fleet",
+      "title": "Bus tracker",
       "subtitle": "Today's trips and bus positions",
       "activeCount": "{{count}} on the road",
       "filter": {
@@ -2457,6 +2477,7 @@
       "boarded": "{{boarded}}/{{total}} boarded",
       "noSignalAlert_one": "{{count}} bus with weak or lost signal",
       "noSignalAlert_other": "{{count}} buses with weak or lost signal",
+      "noTripsToday": "No trips yet today. A bus shows here once its driver opens the driver app. Drivers need a PIN, set on the Staff page.",
       "noTrips": "No trips match this filter.",
       "noLocation": "No location yet",
       "notOnMap": "Not on the map",

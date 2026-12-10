@@ -2,6 +2,7 @@ import axios from 'axios'
 import * as Location from 'expo-location'
 import * as SecureStore from 'expo-secure-store'
 import * as TaskManager from 'expo-task-manager'
+import { Platform } from 'react-native'
 import { postLocation } from '../api/trips'
 
 /**
@@ -20,6 +21,17 @@ const TASK_NAME = 'bassekolah-trip-tracking'
 // The trip being shared, kept on the phone so the background task knows
 // where to send positions even when no screen is open.
 const TRIP_KEY = 'driver_tracking_trip_id'
+
+// How often the position is read. On Android: every 10 seconds, moving or not.
+// With a minimum distance nothing is sent at a school gate or in a jam, and
+// parents are told the signal is lost. High accuracy uses the GPS itself;
+// "balanced" can be out by a block or more. (iPhones ignore the time interval,
+// so they keep a minimum distance or they would report every second.)
+const POSITION_OPTIONS: Location.LocationOptions = {
+  accuracy: Location.Accuracy.High,
+  timeInterval: 10_000,
+  distanceInterval: Platform.OS === 'android' ? 0 : 25,
+}
 
 export type StartResult = 'sharing' | 'denied' | 'failed'
 
@@ -90,9 +102,7 @@ async function begin(tripId: number): Promise<StartResult> {
 
   try {
     await Location.startLocationUpdatesAsync(TASK_NAME, {
-      accuracy: Location.Accuracy.Balanced,
-      timeInterval: 10_000,
-      distanceInterval: 25,
+      ...POSITION_OPTIONS,
       activityType: Location.ActivityType.AutomotiveNavigation,
       pausesUpdatesAutomatically: false,
       showsBackgroundLocationIndicator: true,
@@ -107,10 +117,7 @@ async function begin(tripId: number): Promise<StartResult> {
     // No background support here (Expo Go) or no "Always" access: share while the app is open.
     try {
       foregroundWatcher?.remove()
-      foregroundWatcher = await Location.watchPositionAsync(
-        { accuracy: Location.Accuracy.Balanced, timeInterval: 10_000, distanceInterval: 25 },
-        (location) => void send(tripId, location),
-      )
+      foregroundWatcher = await Location.watchPositionAsync(POSITION_OPTIONS, (location) => void send(tripId, location))
       return 'sharing'
     } catch {
       await SecureStore.deleteItemAsync(TRIP_KEY)

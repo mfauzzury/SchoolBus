@@ -44,6 +44,7 @@ use App\Http\Controllers\Api\Operator\StudentController;
 use App\Http\Controllers\Api\Operator\TransactionController;
 use App\Http\Controllers\Api\Operator\TransitCenterController;
 use App\Http\Controllers\Api\Operator\TransitRequestController;
+use App\Http\Controllers\Api\Operator\TripController as OperatorTripController;
 use App\Http\Controllers\Api\ParentPortal\InvoiceController as ParentInvoiceController;
 use App\Http\Controllers\Api\ParentPortal\PaymentController as ParentPaymentController;
 use App\Http\Controllers\Api\ParentPortal\ProfileController as ParentProfileController;
@@ -51,6 +52,7 @@ use App\Http\Controllers\Api\ParentPortal\QuoteController;
 use App\Http\Controllers\Api\ParentPortal\RouteController as ParentRouteController;
 use App\Http\Controllers\Api\ParentPortal\StudentApplicationController as ParentStudentApplicationController;
 use App\Http\Controllers\Api\ParentPortal\StudentController as ParentStudentController;
+use App\Http\Controllers\Api\ParentPortal\TripController as ParentTripController;
 use App\Http\Controllers\Api\Public\BrandController as PublicBrandController;
 use App\Http\Controllers\Api\Transit\CenterController as TransitCenterSelfController;
 use App\Http\Controllers\Api\Transit\RequestController as TransitPortalRequestController;
@@ -94,7 +96,7 @@ Route::post('/register-operator/email-code/verify', [EmailCodeController::class,
 // Billplz posts payment results here. Unauthenticated; X Signature is the auth.
 Route::post('/webhooks/billplz', [BillplzWebhookController::class, 'callback'])->middleware('throttle:120,1');
 
-Route::post('/driver/login', [DriverAuthController::class, 'login']);
+Route::post('/driver/login', [DriverAuthController::class, 'login'])->middleware('throttle:driver-login');
 Route::post('/parent/login', [ParentAuthController::class, 'login'])->middleware('throttle:10,1');
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -234,6 +236,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('outstanding', [OutstandingController::class, 'index']);
             Route::get('dashboard/summary', [DashboardController::class, 'summary']);
             Route::get('announcements/active', [OperatorAnnouncementController::class, 'active']);
+            // Where today's buses are (the Tracker page).
+            Route::get('trips', [OperatorTripController::class, 'index']);
             Route::get('students', [StudentController::class, 'index']);
             Route::get('students/{student}', [StudentController::class, 'show']);
             Route::get('student-applications', [StudentApplicationController::class, 'index']);
@@ -303,6 +307,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('logout', [ParentAuthController::class, 'logout']);
             Route::get('routes', [ParentRouteController::class, 'index']);
             Route::get('students', [ParentStudentController::class, 'index']);
+            // Today's trips for the parent's own children, with the bus position while it matters.
+            Route::get('trips', [ParentTripController::class, 'index']);
             Route::put('students/{student}', [ParentStudentController::class, 'update']);
             Route::post('students/{student}/avatar', [ParentStudentController::class, 'uploadAvatar']);
             Route::get('student-applications', [ParentStudentApplicationController::class, 'index']);

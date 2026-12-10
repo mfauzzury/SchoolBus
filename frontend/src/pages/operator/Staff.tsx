@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -42,8 +42,9 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { Pagination } from '@/components/ui/pagination'
-import { useIsOperatorAdmin } from '@/hooks/useAuth'
-import { useCreateStaff, useDeleteStaff, useStaff, useUpdateStaff, useUploadStaffAvatar } from '@/hooks/useStaff'
+import { useIsOperatorAdmin, useMe } from '@/hooks/useAuth'
+import { apiErrorMessage } from '@/lib/apiError'
+import { useCreateStaff, useDeleteStaff, useSetDriverPin, useStaff, useUpdateStaff, useUploadStaffAvatar } from '@/hooks/useStaff'
 import { usePagination } from '@/hooks/usePagination'
 import { useListView } from '@/hooks/useListView'
 import { FilterSelect, ListToolbar, SortableHead } from '@/components/ListControls'
@@ -56,13 +57,15 @@ const staffSchema = z.object({
   role: z.enum(['driver', 'conductor']),
   license_expiry_date: z.string().optional().nullable(),
   status: z.enum(['active', 'inactive']),
+  // Left empty, the driver's PIN stays as it is.
+  pin: z.string().regex(/^(\d{4})?$/),
 })
 
 type StaffForm = z.infer<typeof staffSchema>
 
 function toFormValues(staff?: StaffMember): StaffForm {
   return staff
-    ? { ...staff, license_expiry_date: staff.license_expiry_date ?? '' }
+    ? { ...staff, license_expiry_date: staff.license_expiry_date ?? '', pin: '' }
     : {
         full_name: '',
         ic_number: '',
@@ -70,6 +73,7 @@ function toFormValues(staff?: StaffMember): StaffForm {
         role: 'driver',
         license_expiry_date: '',
         status: 'active',
+        pin: '',
       }
 }
 
@@ -86,6 +90,10 @@ function StaffFormDialog({
   const create = useCreateStaff()
   const update = useUpdateStaff()
   const uploadAvatar = useUploadStaffAvatar()
+  const setPin = useSetDriverPin()
+  const operatorCode = useMe().data?.tenant?.operator_code
+  // A new person who was saved but whose PIN was not: saving again must not add them twice.
+  const added = useRef<StaffMember | undefined>(undefined)
   const {
     register,
     handleSubmit,
@@ -99,29 +107,35 @@ function StaffFormDialog({
   })
 
   useEffect(() => {
-    if (open) reset(toFormValues(staff))
+    if (!open) return
+    reset(toFormValues(staff))
+    added.current = undefined
   }, [open, staff, reset])
 
   const role = watch('role')
   const status = watch('status')
-  const pending = create.isPending || update.isPending
+  const pending = create.isPending || update.isPending || setPin.isPending
 
-  const onSubmit = (values: StaffForm) => {
-    const onSuccess = () => {
+  const onSubmit = async ({ pin, ...values }: StaffForm) => {
+    const payload = { ...values, license_expiry_date: values.license_expiry_date || null }
+    const existing = staff ?? added.current
+    try {
+      const member = existing
+        ? await update.mutateAsync({ id: existing.id, input: payload })
+        : await create.mutateAsync(payload)
+      if (!staff) added.current = member
+      if (pin && values.role === 'driver') await setPin.mutateAsync({ id: member.id, pin })
       onOpenChange(false)
       reset()
-    }
-    const payload = { ...values, license_expiry_date: values.license_expiry_date || null }
-    if (staff) {
-      update.mutate({ id: staff.id, input: payload }, { onSuccess })
-    } else {
-      create.mutate(payload, { onSuccess })
+    } catch {
+      // Shown under the form.
     }
   }
+  const failed = create.error ?? update.error ?? setPin.error
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {staff ? t('operator.staff.editStaffMember') : t('operator.staff.addStaffMember')}
@@ -199,6 +213,17 @@ function StaffFormDialog({
               </SelectContent>
             </Select>
           </div>
+          {role === 'driver' && (
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="pin">{t(staff?.user_id ? 'operator.staff.newPin' : 'operator.staff.pin')}</Label>
+              <Input id="pin" inputMode="numeric" maxLength={4} autoComplete="off" {...register('pin')} />
+              {errors.pin && <p className="text-sm text-destructive">{t('operator.staff.pinFourNumbers')}</p>}
+              <p className="text-sm text-muted-foreground">{t('operator.staff.pinHelp', { code: operatorCode })}</p>
+            </div>
+          )}
+          {failed && (
+            <p className="text-sm text-destructive">{apiErrorMessage(failed) ?? t('operator.staff.saveFailed')}</p>
+          )}
           <DialogFooter>
             <Button type="submit" disabled={pending}>
               {pending ? t('common.saving') : t('common.save')}
@@ -308,7 +333,14 @@ export function Staff() {
                       )}
                     </TableCell>
                     <TableCell>{member.full_name}</TableCell>
-                    <TableCell>{t(`operator.staff.${member.role}`)}</TableCell>
+                    <TableCell>
+                      {t(`operator.staff.${member.role}`)}
+                      {member.role === 'driver' && (
+                        <p className="text-xs text-muted-foreground">
+                          {t(member.user_id ? 'operator.staff.pinSet' : 'operator.staff.noPin')}
+                        </p>
+                      )}
+                    </TableCell>
                     <TableCell>{member.phone}</TableCell>
                     <TableCell>
                       <Badge variant={member.status === 'active' ? 'success' : 'outline'}>

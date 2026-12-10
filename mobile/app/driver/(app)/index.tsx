@@ -1,53 +1,79 @@
 import { useEffect } from 'react'
-import { View, Text, Pressable, ActivityIndicator, StyleSheet, FlatList } from 'react-native'
+import { ActivityIndicator, Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
+import { Ionicons } from '@expo/vector-icons'
 import { useMe, useLogout } from '../../../src/hooks/useAuth'
 import { useStartTrip, useTodayTrips } from '../../../src/hooks/useTrips'
 import type { Trip } from '../../../src/api/trips'
 import { startTracking, stopTracking, trackedTripId } from '../../../src/lib/tripTracking'
+import { BigButton, BrandHeader, cardStyle, RoundButton } from '../../../src/components/driver'
+import { Badge, EmptyState, type BadgeTone } from '../../../src/components/ui'
+import { formatTime } from '../../../src/lib/format'
+import { colors } from '../../../src/theme'
 
-const DIRECTION_LABEL: Record<Trip['direction'], string> = {
-  pickup: 'Morning pickup',
-  dropoff: 'Afternoon dropoff',
+const DIRECTION: Record<Trip['direction'], { label: string; icon: 'sunny' | 'home' }> = {
+  pickup: { label: 'Morning pickup', icon: 'sunny' },
+  dropoff: { label: 'Afternoon drop-off', icon: 'home' },
 }
 
-const STATUS_LABEL: Record<Trip['status'], string> = {
-  scheduled: 'Not started',
-  active: 'In progress',
-  completed: 'Completed',
-  cancelled: 'Cancelled',
+const STATUS: Record<Trip['status'], { label: string; tone: BadgeTone }> = {
+  scheduled: { label: 'Not started', tone: 'neutral' },
+  active: { label: 'On the way', tone: 'success' },
+  completed: { label: 'Finished', tone: 'info' },
+  cancelled: { label: 'Cancelled', tone: 'danger' },
 }
 
-function TripRow({ trip }: { trip: Trip }) {
+function TripCard({ trip }: { trip: Trip }) {
   const startTrip = useStartTrip()
+  const { label, icon } = DIRECTION[trip.direction]
+  const status = STATUS[trip.status]
+  const open = () => router.push(`/driver/trip/${trip.id}`)
 
-  const onPress = () => {
-    if (trip.status === 'scheduled') {
-      startTrip.mutate(trip.id, {
-        onSuccess: () => router.push(`/driver/trip/${trip.id}`),
-      })
-    } else {
-      router.push(`/driver/trip/${trip.id}`)
-    }
-  }
+  const start = () =>
+    startTrip.mutate(trip.id, {
+      onSuccess: open,
+      onError: () => Alert.alert('Trip not started', 'Check your internet and try again.'),
+    })
 
   return (
-    <Pressable style={styles.row} onPress={onPress} disabled={startTrip.isPending}>
-      <View style={styles.rowText}>
-        <Text style={styles.routeName}>{trip.route.name}</Text>
-        <Text style={styles.direction}>{DIRECTION_LABEL[trip.direction]}</Text>
+    <View style={[styles.card, trip.status === 'active' && styles.cardActive]}>
+      <View style={styles.cardTop}>
+        <View style={styles.tripIcon}>
+          <Ionicons name={icon} size={24} color={colors.text} />
+        </View>
+        <View style={styles.cardText}>
+          <Text style={styles.direction}>{label}</Text>
+          <Text style={styles.route}>{trip.route.name}</Text>
+        </View>
       </View>
-      <View style={styles.rowRight}>
-        <Text style={[styles.status, trip.status === 'active' && styles.statusActive]}>
-          {startTrip.isPending ? 'Starting…' : STATUS_LABEL[trip.status]}
-        </Text>
-        <Text style={styles.chevron}>{trip.status === 'scheduled' ? 'Start ›' : 'Open ›'}</Text>
-      </View>
-    </Pressable>
+
+      {/* On its own line, so a long trip name is never broken to make room for it. */}
+      <Badge label={status.label} tone={status.tone} />
+
+      {trip.status === 'scheduled' && (
+        <BigButton label="Start trip" icon="play" onPress={start} busy={startTrip.isPending} />
+      )}
+      {trip.status === 'active' && <BigButton label="Continue trip" icon="navigate" kind="green" onPress={open} />}
+      {trip.status === 'completed' && (
+        <BigButton
+          label={trip.ended_at ? `Ended ${formatTime(trip.ended_at)} · View` : 'View trip'}
+          icon="checkmark-circle"
+          kind="plain"
+          onPress={open}
+        />
+      )}
+    </View>
   )
 }
 
+function greeting(): string {
+  const hour = new Date().getHours()
+  return hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+}
+
 export default function TodayScreen() {
+  const insets = useSafeAreaInsets()
   const { data: me } = useMe()
   const { data: trips, isLoading, isError, refetch, isRefetching } = useTodayTrips()
   const logout = useLogout()
@@ -63,32 +89,50 @@ export default function TodayScreen() {
     })()
   }, [trips, activeTripId])
 
-  return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>Hi, {me?.user.name ?? '…'}</Text>
-          <Text style={styles.tenant}>{me?.tenant?.company_name}</Text>
-        </View>
-        <Pressable onPress={() => logout.mutate()}>
-          <Text style={styles.logout}>Log out</Text>
-        </Pressable>
-      </View>
+  const confirmLogout = () =>
+    Alert.alert('Log out?', 'You will need your PIN to sign in again.', [
+      { text: 'Stay', style: 'cancel' },
+      { text: 'Log out', style: 'destructive', onPress: () => logout.mutate() },
+    ])
 
-      <Text style={styles.sectionTitle}>Today's trips</Text>
+  // The trip being driven first, whatever time of day it is.
+  const sorted = trips && [...trips].sort((a, b) => Number(b.status === 'active') - Number(a.status === 'active'))
+
+  return (
+    <View style={styles.screen}>
+      <BrandHeader>
+        <View style={styles.headerRow}>
+          <View style={styles.headerText}>
+            <Text style={styles.greeting}>{greeting()},</Text>
+            <Text style={styles.name}>{me?.user.name ?? '…'}</Text>
+            <Text style={styles.company}>{me?.tenant?.company_name}</Text>
+          </View>
+          <RoundButton icon="log-out-outline" label="Log out" onPress={confirmLogout} />
+        </View>
+      </BrandHeader>
 
       {isLoading ? (
-        <ActivityIndicator style={styles.center} />
+        <ActivityIndicator style={styles.loading} size="large" color={colors.text} />
       ) : isError ? (
-        <Text style={styles.center}>Could not load today's trips.</Text>
+        <View style={styles.list}>
+          <EmptyState icon="cloud-offline-outline" title="Could not load your trips" body="Check your internet." />
+          <BigButton label="Try again" icon="refresh" onPress={() => void refetch()} />
+        </View>
       ) : (
         <FlatList
-          data={trips}
+          data={sorted}
           keyExtractor={(trip) => String(trip.id)}
-          renderItem={({ item }) => <TripRow trip={item} />}
-          onRefresh={refetch}
-          refreshing={isRefetching}
-          ListEmptyComponent={<Text style={styles.center}>No routes assigned to you yet.</Text>}
+          renderItem={({ item }) => <TripCard trip={item} />}
+          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }]}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} />}
+          ListHeaderComponent={
+            <Text style={styles.date}>
+              {new Date().toLocaleDateString('en-MY', { weekday: 'long', day: 'numeric', month: 'long' })}
+            </Text>
+          }
+          ListEmptyComponent={
+            <EmptyState icon="bus-outline" title="No trips today" body="Ask your office to give you a route." />
+          }
         />
       )}
     </View>
@@ -96,26 +140,27 @@ export default function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingTop: 64, paddingHorizontal: 20 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 },
-  greeting: { fontSize: 20, fontWeight: '600' },
-  tenant: { fontSize: 14, color: '#6b7280' },
-  logout: { color: '#dc2626', fontSize: 14, fontWeight: '500' },
-  sectionTitle: { fontSize: 13, fontWeight: '600', color: '#6b7280', textTransform: 'uppercase', marginBottom: 8 },
-  center: { textAlign: 'center', marginTop: 40, color: '#6b7280' },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  screen: { flex: 1, backgroundColor: colors.surface },
+  headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  headerText: { flex: 1 },
+  greeting: { fontSize: 15, color: '#3f3f46' },
+  name: { fontSize: 26, fontWeight: '800', color: colors.text },
+  company: { fontSize: 14, color: '#3f3f46' },
+  loading: { marginTop: 48 },
+  list: { padding: 20, gap: 14 },
+  date: { fontSize: 15, fontWeight: '700', color: colors.muted },
+  card: { ...cardStyle, gap: 16 },
+  cardActive: { borderColor: colors.success, borderWidth: 2 },
+  cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  tripIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: colors.primarySoft,
     alignItems: 'center',
-    paddingVertical: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#e5e7eb',
+    justifyContent: 'center',
   },
-  rowText: { gap: 2 },
-  routeName: { fontSize: 16, fontWeight: '600' },
-  direction: { fontSize: 13, color: '#6b7280' },
-  rowRight: { alignItems: 'flex-end', gap: 2 },
-  status: { fontSize: 13, color: '#6b7280' },
-  statusActive: { color: '#059669', fontWeight: '600' },
-  chevron: { fontSize: 13, color: '#f59e0b', fontWeight: '600' },
+  cardText: { flex: 1, gap: 2 },
+  direction: { fontSize: 18, fontWeight: '800', color: colors.text },
+  route: { fontSize: 14, color: colors.muted },
 })

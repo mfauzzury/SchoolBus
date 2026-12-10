@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createStaff, deleteStaff, listStaff, updateStaff, uploadStaffAvatar, type StaffInput } from '@/api/staff'
+import { createStaff, deleteStaff, listStaff, setDriverPin, updateStaff, uploadStaffAvatar, type StaffInput } from '@/api/staff'
 
 export function useStaff(role?: 'driver' | 'conductor') {
   return useQuery({ queryKey: ['staff', role ?? 'all'], queryFn: () => listStaff(role) })
@@ -18,6 +18,14 @@ export function useUpdateStaff() {
   return useMutation({
     mutationFn: ({ id, input }: { id: number; input: Partial<StaffInput> }) =>
       updateStaff(id, input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['staff'] }),
+  })
+}
+
+export function useSetDriverPin() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, pin }: { id: number; pin: string }) => setDriverPin(id, pin),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['staff'] }),
   })
 }

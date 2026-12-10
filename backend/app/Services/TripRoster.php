@@ -23,7 +23,7 @@ class TripRoster
      */
     public function for(Trip $trip): Collection
     {
-        $day = $trip->created_at ?? now();
+        $day = $trip->localDay();
 
         // Children whose own route is replaced by rides on this trip's direction today (a subquery, not a list of ids).
         $replaced = StudentRide::where('direction', $trip->direction)->activeOn($day)->select('student_id');
@@ -108,7 +108,7 @@ class TripRoster
 
     public function includes(Trip $trip, Student $student): bool
     {
-        $day = $trip->created_at ?? now();
+        $day = $trip->localDay();
 
         $rides = StudentRide::where('student_id', $student->id)
             ->where('direction', $trip->direction)
