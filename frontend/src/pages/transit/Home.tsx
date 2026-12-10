@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { BarList, type BarRow } from '@/components/charts/BarList'
+import { PageHeader } from '@/components/PageHeader'
 import { useMyCenter, useTransitStats } from '@/hooks/useTransitPortal'
 import type { TransitStats } from '@/api/transitPortal'
 import { cn, formatMoney } from '@/lib/utils'
@@ -86,14 +87,15 @@ export function TransitHome() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">{t('transit.portal.welcome', { name: center.name })}</h1>
-        </div>
-        <Link to="/transit/students?apply=1" className={cn(buttonVariants({ size: 'lg' }))}>
-          {t('transit.students.apply')}
-        </Link>
-      </div>
+      <PageHeader
+        title={t('transit.portal.welcome', { name: center.name })}
+        description={t('pageHelp.transitHome')}
+        action={
+          <Link to="/transit/students?apply=1" className={cn(buttonVariants({ size: 'lg' }))}>
+            {t('transit.students.apply')}
+          </Link>
+        }
+      />
 
       {stats && (
         <>

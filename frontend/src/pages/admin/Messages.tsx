@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { PageHeader } from '@/components/PageHeader'
 import {
   useNotificationLog,
   useNotificationOverview,
@@ -56,7 +57,10 @@ export function AdminMessages() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-medium">{t('admin.messages.title')}</h1>
+      <PageHeader
+        title={t('admin.messages.title')}
+        description={t('pageHelp.adminMessages')}
+      />
 
       <nav role="group" aria-label={t('admin.messages.title')} className={pillTabListClass}>
         <button type="button" onClick={() => setTab('types')} className={pillTabClass(tab === 'types')}>

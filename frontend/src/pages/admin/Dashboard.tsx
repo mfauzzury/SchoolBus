@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { MonthlyBarChart } from '@/components/charts/MonthlyBarChart'
+import { PageHeader } from '@/components/PageHeader'
 import { useMe } from '@/hooks/useAuth'
 import { usePlatformAttention, usePlatformSummary, usePlatformTrends } from '@/hooks/useAdmin'
 import { formatMoney } from '@/lib/utils'
@@ -58,9 +59,10 @@ export function AdminDashboard() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-lg font-medium">
-        {t('admin.dashboard.welcome', { name: data?.user.name })}
-      </h1>
+      <PageHeader
+        title={t('admin.dashboard.welcome', { name: data?.user.name })}
+        description={t('pageHelp.adminDashboard')}
+      />
 
       <section className="flex flex-col gap-2">
         <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">

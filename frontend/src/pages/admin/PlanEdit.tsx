@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { BackLink } from '@/components/BackLink'
+import { PageHeader } from '@/components/PageHeader'
 import { usePlans, useSavePlan } from '@/hooks/useAdmin'
 import type { Plan } from '@/api/admin'
 
@@ -71,11 +72,12 @@ function PlanForm({ plan }: { plan?: Plan }) {
     <div className="flex flex-col gap-6">
       <BackLink to="/admin/plans">{t('admin.plans.back')}</BackLink>
 
+      <PageHeader
+        title={plan ? t('admin.plans.editTitle') : t('admin.plans.add')}
+        description={t('admin.plans.notChargedYet')}
+      />
+
       <Card className="max-w-xl">
-        <CardHeader>
-          <CardTitle>{plan ? t('admin.plans.editTitle') : t('admin.plans.add')}</CardTitle>
-          <p className="text-sm text-muted-foreground">{t('admin.plans.notChargedYet')}</p>
-        </CardHeader>
         <CardContent>
           <form onSubmit={onSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">

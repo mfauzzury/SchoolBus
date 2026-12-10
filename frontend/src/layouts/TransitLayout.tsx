@@ -25,7 +25,7 @@ export function TransitLayout() {
 
   return (
     <SidebarShell
-      brand={{ to: '/transit/home', content: <span className="truncate">{data?.transitCenter?.name}</span> }}
+      brand={{ to: '/transit/home', content: <span className="line-clamp-2 break-words">{data?.transitCenter?.name}</span> }}
       groups={groups}
       userName={data?.user.name}
       logoutLabel={t('common.logOut')}

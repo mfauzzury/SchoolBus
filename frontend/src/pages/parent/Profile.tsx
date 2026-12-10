@@ -27,6 +27,7 @@ import { PasswordInput } from '@/components/PasswordInput'
 import { PasswordStrengthMeter } from '@/components/PasswordStrengthMeter'
 import { TabBar } from '@/components/TabBar'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
+import { PageHeader } from '@/components/PageHeader'
 import { useMe, useLogout } from '@/hooks/useAuth'
 import { useUpdateParentPassword, useUpdateParentProfile, useUploadParentAvatar } from '@/hooks/useParentPortal'
 import { cn } from '@/lib/utils'
@@ -218,10 +219,10 @@ export function ParentProfilePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-medium">{t('parent.profile.title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('parent.profile.description')}</p>
-      </div>
+      <PageHeader
+        title={t('parent.profile.title')}
+        description={t('parent.profile.description')}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <TabBar tabs={tabs} value={tab} onChange={setTab} />

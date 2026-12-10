@@ -9,7 +9,7 @@ import { AvatarUpload } from '@/components/AvatarUpload'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   Table,
   TableBody,
@@ -49,6 +49,7 @@ import { useBuses, useCreateBus, useDeleteBus, useUpdateBus, useUploadBusAvatar 
 import { usePagination } from '@/hooks/usePagination'
 import { useListView } from '@/hooks/useListView'
 import { FilterSelect, ListToolbar, SortableHead } from '@/components/ListControls'
+import { PageHeader } from '@/components/PageHeader'
 import type { Bus } from '@/api/buses'
 
 const busSchema = z.object({
@@ -256,11 +257,15 @@ export function Buses() {
 
   return (
     <div className="flex flex-col gap-6">
+      <PageHeader
+        title={t('operator.buses.title')}
+        description={t('pageHelp.buses')}
+        action={
+          isAdmin && <Button onClick={openCreate}>{t('operator.buses.addBus')}</Button>
+        }
+      />
+
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>{t('operator.buses.title')}</CardTitle>
-          {isAdmin && <Button onClick={openCreate}>{t('operator.buses.addBus')}</Button>}
-        </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <ListToolbar
             query={view.query}

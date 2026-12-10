@@ -2502,5 +2502,32 @@
       "title": "Start Free: School Bus Operator Sign-up | {{brand}}",
       "description": "Create your operator account in minutes and start taking parent applications, billing and online payments for your school bus business."
     }
+  },
+  "pageHelp": {
+    "operatorDashboard": "What needs your attention today, and how your money is doing.",
+    "students": "All the children who ride with you.",
+    "applications": "Parents and transit centers asking for a place. Approve or reject them here.",
+    "staff": "Your drivers and conductors.",
+    "buses": "Your buses and how many seats each one has.",
+    "routes": "Where each bus goes, where it stops and what parents pay each month.",
+    "finances": "Bills, money received and who still owes you.",
+    "settingsGeneral": "Your company details, logo, bank account and payment note.",
+    "settingsBilling": "When bills are due, discounts and deposit.",
+    "routeForm": "Set up the stops, fares, bus and crew, one step at a time.",
+    "adminDashboard": "How the platform is doing, and what needs your attention.",
+    "adminOperators": "All bus operators on the platform. Open one to see its details.",
+    "adminOperatorEdit": "Change this operator's company name and contact details.",
+    "adminTransitCenterEdit": "Change this center's details and login.",
+    "adminTransactions": "Money parents paid to operators, and their online payment attempts.",
+    "adminInbox": "Messages people sent to the platform team.",
+    "adminTeam": "Who can sign in to this admin site, and what each person can do.",
+    "adminActivity": "A record of who did what, and when.",
+    "adminMessages": "The emails the platform sends, their wording and what has been sent.",
+    "adminSystem": "Check that everything is running, and set up the brand, email and WhatsApp.",
+    "transitHome": "Your children on the bus, the prices and your bus operator.",
+    "transitStudents": "Children from your center who ride the bus or are waiting to.",
+    "transitApply": "Ask the bus operator to carry a child.",
+    "parentDashboard": "Your children, bills to pay and your bus operator.",
+    "parentInvoices": "Your monthly bills and receipts."
   }
 }

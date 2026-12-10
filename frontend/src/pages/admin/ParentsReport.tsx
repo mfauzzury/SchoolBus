@@ -10,6 +10,7 @@ import { RankedBars } from '@/components/charts/RankedBars'
 import { RingGauge } from '@/components/charts/RingGauge'
 import { StackedBar } from '@/components/charts/StackedBar'
 import { NEUTRAL_COLOR, RAMP_COLORS, SERIES_COLORS, type Slice } from '@/components/charts/types'
+import { PageHeader } from '@/components/PageHeader'
 import { useOperatorOptions, useParentReport } from '@/hooks/useAdmin'
 import type { Distribution, ParentReport } from '@/api/admin'
 
@@ -46,29 +47,27 @@ export function AdminParentsReport() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-medium">{t('admin.parentsReport.title')}</h1>
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            {t('admin.parentsReport.intro', { count: report.min_group })}
-          </p>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label>{t('admin.parentsReport.operator')}</Label>
-          <Select items={operatorItems} value={operatorId} onValueChange={(v) => setOperatorId(v ?? ALL)}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(operatorItems).map(([value, label]) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+      <PageHeader
+        title={t('admin.parentsReport.title')}
+        description={t('admin.parentsReport.intro', { count: report.min_group })}
+        action={
+          <div className="flex flex-col gap-1.5">
+            <Label>{t('admin.parentsReport.operator')}</Label>
+            <Select items={operatorItems} value={operatorId} onValueChange={(v) => setOperatorId(v ?? ALL)}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(operatorItems).map(([value, label]) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        }
+      />
 
       <Overview report={report} />
 

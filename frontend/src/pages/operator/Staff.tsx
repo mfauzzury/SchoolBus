@@ -8,7 +8,7 @@ import { AvatarUpload } from '@/components/AvatarUpload'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   Table,
   TableBody,
@@ -47,6 +47,7 @@ import { useCreateStaff, useDeleteStaff, useStaff, useUpdateStaff, useUploadStaf
 import { usePagination } from '@/hooks/usePagination'
 import { useListView } from '@/hooks/useListView'
 import { FilterSelect, ListToolbar, SortableHead } from '@/components/ListControls'
+import { PageHeader } from '@/components/PageHeader'
 import type { Staff as StaffMember } from '@/api/staff'
 
 const staffSchema = z.object({
@@ -245,11 +246,15 @@ export function Staff() {
 
   return (
     <div className="flex flex-col gap-6">
+      <PageHeader
+        title={t('operator.staff.title')}
+        description={t('pageHelp.staff')}
+        action={
+          isAdmin && <Button onClick={openCreate}>{t('operator.staff.addStaff')}</Button>
+        }
+      />
+
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>{t('operator.staff.title')}</CardTitle>
-          {isAdmin && <Button onClick={openCreate}>{t('operator.staff.addStaff')}</Button>}
-        </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <ListToolbar
             query={view.query}

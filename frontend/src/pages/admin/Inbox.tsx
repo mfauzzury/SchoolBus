@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Pagination } from '@/components/ui/pagination'
+import { PageHeader } from '@/components/PageHeader'
 import { useInbox } from '@/hooks/useAdmin'
 import { pillTabClass, pillTabListClass } from '@/lib/tabs'
 
@@ -28,7 +29,10 @@ export function AdminInbox() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-medium">{t('admin.inbox.title')}</h1>
+      <PageHeader
+        title={t('admin.inbox.title')}
+        description={t('pageHelp.adminInbox')}
+      />
 
       <nav role="group" aria-label={t('admin.inbox.title')} className={pillTabListClass}>
         <button type="button" onClick={() => choose('open')} className={pillTabClass(tab === 'open')}>
