@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { Check, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { PageHeader } from '@/components/PageHeader'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import {
   useCancelTransitRequest,
@@ -214,7 +215,10 @@ export function TransitStudents() {
   if (applying) {
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="text-xl font-semibold">{t('transit.students.apply')}</h1>
+        <PageHeader
+          title={t('transit.students.apply')}
+          description={t('pageHelp.transitApply')}
+        />
         <ApplyWizard
           onClose={() => setParams({})}
           onSent={() => {
@@ -229,85 +233,91 @@ export function TransitStudents() {
   const empty = !isLoading && !children?.length && !waiting.length && !rejected.length
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle>{t('transit.students.title')}</CardTitle>
-        <Button
-          onClick={() => {
-            setJustSent(false)
-            setParams({ apply: '1' })
-          }}
-        >
-          {t('transit.students.apply')}
-        </Button>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {justSent && (
-          <p
-            role="status"
-            className="rounded-md bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title={t('transit.students.title')}
+        description={t('pageHelp.transitStudents')}
+        action={
+          <Button
+            onClick={() => {
+              setJustSent(false)
+              setParams({ apply: '1' })
+            }}
           >
-            {t('transit.students.sent')}
-          </p>
-        )}
-        {isLoading ? (
-          <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
-        ) : empty ? (
-          <p className="text-sm text-muted-foreground">{t('transit.students.empty')}</p>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('transit.children.child')}</TableHead>
-                <TableHead>{t('transit.requests.status')}</TableHead>
-                <TableHead className="text-right" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {waiting.map((r) => (
-                <TableRow key={`w${r.id}`}>
-                  <TableCell>
-                    <StudentLine student={{ ...r.student, class_name: null }} />
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={transitStatusVariant.pending}>{t('transit.students.waiting')}</Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="outline" size="sm" disabled={cancel.isPending} onClick={() => cancel.mutate(r.id)}>
-                      {t('common.cancel')}
-                    </Button>
-                  </TableCell>
+            {t('transit.students.apply')}
+          </Button>
+        }
+      />
+
+      <Card>
+        <CardContent className="flex flex-col gap-4">
+          {justSent && (
+            <p
+              role="status"
+              className="rounded-md bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
+            >
+              {t('transit.students.sent')}
+            </p>
+          )}
+          {isLoading ? (
+            <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
+          ) : empty ? (
+            <p className="text-sm text-muted-foreground">{t('transit.students.empty')}</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('transit.children.child')}</TableHead>
+                  <TableHead>{t('transit.requests.status')}</TableHead>
+                  <TableHead className="text-right" />
                 </TableRow>
-              ))}
-              {rejected.map((r) => (
-                <TableRow key={`r${r.id}`}>
-                  <TableCell>
-                    <StudentLine student={{ ...r.student, class_name: null }} />
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={transitStatusVariant.rejected}>{t('transit.status.rejected')}</Badge>
-                    {r.rejection_reason && (
-                      <span className="mt-1 block text-xs text-muted-foreground">{r.rejection_reason}</span>
-                    )}
-                  </TableCell>
-                  <TableCell />
-                </TableRow>
-              ))}
-              {(children ?? []).map((child) => (
-                <TableRow key={`c${child.request_id}`}>
-                  <TableCell>
-                    <StudentLine student={child.student} />
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="success">{t('transit.students.active')}</Badge>
-                  </TableCell>
-                  <TableCell />
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </CardContent>
-    </Card>
+              </TableHeader>
+              <TableBody>
+                {waiting.map((r) => (
+                  <TableRow key={`w${r.id}`}>
+                    <TableCell>
+                      <StudentLine student={{ ...r.student, class_name: null }} />
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={transitStatusVariant.pending}>{t('transit.students.waiting')}</Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" size="sm" disabled={cancel.isPending} onClick={() => cancel.mutate(r.id)}>
+                        {t('common.cancel')}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {rejected.map((r) => (
+                  <TableRow key={`r${r.id}`}>
+                    <TableCell>
+                      <StudentLine student={{ ...r.student, class_name: null }} />
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={transitStatusVariant.rejected}>{t('transit.status.rejected')}</Badge>
+                      {r.rejection_reason && (
+                        <span className="mt-1 block text-xs text-muted-foreground">{r.rejection_reason}</span>
+                      )}
+                    </TableCell>
+                    <TableCell />
+                  </TableRow>
+                ))}
+                {(children ?? []).map((child) => (
+                  <TableRow key={`c${child.request_id}`}>
+                    <TableCell>
+                      <StudentLine student={child.student} />
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="success">{t('transit.students.active')}</Badge>
+                    </TableCell>
+                    <TableCell />
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   )
 }

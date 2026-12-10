@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { BackLink } from '@/components/BackLink'
 import { FieldError } from '@/components/FieldError'
 import { Stepper } from '@/components/Stepper'
+import { PageHeader } from '@/components/PageHeader'
 import { useIsOperatorAdmin } from '@/hooks/useAuth'
 import { useBuses } from '@/hooks/useBuses'
 import { useStaff } from '@/hooks/useStaff'
@@ -259,9 +260,10 @@ function RouteWizard({ route }: { route?: Route }) {
     <div className="flex flex-col gap-6">
       <BackLink to="/operator/routes">{t('operator.routes.back')}</BackLink>
 
-      <h1 className="text-xl font-medium">
-        {route ? t('operator.routes.editRoute') : t('operator.routes.addRoute')}
-      </h1>
+      <PageHeader
+        title={route ? t('operator.routes.editRoute') : t('operator.routes.addRoute')}
+        description={t('pageHelp.routeForm')}
+      />
 
       <Stepper
         steps={STEPS.map((key) => ({ key, label: stepLabels[key] }))}

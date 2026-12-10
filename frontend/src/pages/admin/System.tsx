@@ -6,6 +6,7 @@ import { WhatsAppSettingsCard } from '@/components/admin/WhatsAppSettingsCard'
 import { pillTabClass, pillTabListClass } from '@/lib/tabs'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { PageHeader } from '@/components/PageHeader'
 import { useSystemHealth } from '@/hooks/useAdmin'
 
 function SystemStatus() {
@@ -211,7 +212,10 @@ export function AdminSystem() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-medium">{t('admin.system.title')}</h1>
+      <PageHeader
+        title={t('admin.system.title')}
+        description={t('pageHelp.adminSystem')}
+      />
 
       <nav role="group" aria-label={t('admin.system.title')} className={pillTabListClass}>
         {tabs.map((item) => (

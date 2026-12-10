@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Menu, X, type LucideIcon } from 'lucide-react'
+import { BrandLogo } from '@/components/BrandLogo'
 import { Button } from '@/components/ui/button'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeSwitcher } from '@/components/ThemeSwitcher'
@@ -22,7 +23,7 @@ export interface SidebarGroup {
 }
 
 interface SidebarShellProps {
-  /** Top of the sidebar: where it links to, and what it shows (name, logo). */
+  /** Top of the sidebar: where it links to, and the name shown under the platform logo. */
   brand: { to: string; content: ReactNode }
   groups: SidebarGroup[]
   userName?: string
@@ -102,13 +103,20 @@ export function SidebarShell({
     </div>
   )
 
+  const brandLink = (
+    <Link to={brand.to} className="group flex min-w-0 flex-col items-start gap-1.5 px-2 font-medium">
+      <span className="flex max-w-full items-center gap-2">
+        <BrandLogo />
+      </span>
+      <span className="flex max-w-full items-center gap-2 text-sm group-hover:text-primary">{brand.content}</span>
+    </Link>
+  )
+
   return (
     <div className="min-h-screen">
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col justify-between overflow-y-auto border-r p-4 lg:flex">
         <div className="flex flex-col gap-6">
-          <Link to={brand.to} className="flex min-w-0 items-center gap-2 px-2 font-medium hover:text-primary">
-            {brand.content}
-          </Link>
+          {brandLink}
           {nav()}
         </div>
         {account}
@@ -118,10 +126,8 @@ export function SidebarShell({
         {banners}
 
         <header className="border-b lg:hidden">
-          <div className="flex items-center justify-between px-4 py-3">
-            <Link to={brand.to} className="flex min-w-0 items-center gap-2 font-medium hover:text-primary">
-              {brand.content}
-            </Link>
+          <div className="flex items-center justify-between gap-2 py-3 pl-2 pr-4">
+            {brandLink}
             <Button
               variant="ghost"
               size="icon"

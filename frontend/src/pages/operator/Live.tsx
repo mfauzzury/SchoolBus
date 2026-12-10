@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { TriangleAlert, Users } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { BusMap, type BusMapMarker } from '@/components/BusMap'
+import { PageHeader } from '@/components/PageHeader'
 import { useNow, useOperatorTrips, useTimeFormat } from '@/hooks/useTracking'
 import { signalState, type SignalState, type TrackedTrip, type TrackedTripStatus } from '@/api/tracking'
 import { cn } from '@/lib/utils'
@@ -143,24 +144,24 @@ export function OperatorLive() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-xl font-medium">{t('tracking.operator.title')}</h1>
-          <p className="text-sm text-muted-foreground">{t('tracking.operator.subtitle')}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="success">
-            <span className="size-1.5 rounded-full bg-green-500" />
-            {t('tracking.operator.activeCount', { count: active.length })}
-          </Badge>
-          {troubled.length > 0 && (
-            <Badge variant="destructive">
-              <TriangleAlert className="size-3" />
-              {t('tracking.operator.noSignalAlert', { count: troubled.length })}
+      <PageHeader
+        title={t('tracking.operator.title')}
+        description={t('tracking.operator.subtitle')}
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="success">
+              <span className="size-1.5 rounded-full bg-green-500" />
+              {t('tracking.operator.activeCount', { count: active.length })}
             </Badge>
-          )}
-        </div>
-      </div>
+            {troubled.length > 0 && (
+              <Badge variant="destructive">
+                <TriangleAlert className="size-3" />
+                {t('tracking.operator.noSignalAlert', { count: troubled.length })}
+              </Badge>
+            )}
+          </div>
+        }
+      />
 
       <div className="grid gap-4 lg:grid-cols-[22rem_1fr]">
         <div ref={mapRef} className="scroll-mt-4 lg:order-2">

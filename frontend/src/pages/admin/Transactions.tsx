@@ -17,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { PageHeader } from '@/components/PageHeader'
 import { downloadTransactions } from '@/api/admin'
 import { useAdminTransactions, useOperatorOptions, usePaymentAttempts } from '@/hooks/useAdmin'
 import { useCan } from '@/hooks/useAuth'
@@ -36,7 +37,10 @@ export function AdminTransactions() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-medium">{t('admin.transactions.title')}</h1>
+      <PageHeader
+        title={t('admin.transactions.title')}
+        description={t('pageHelp.adminTransactions')}
+      />
 
       <nav role="group" aria-label={t('admin.transactions.title')} className={pillTabListClass}>
         <button type="button" onClick={() => setTab('received')} className={pillTabClass(tab === 'received')}>

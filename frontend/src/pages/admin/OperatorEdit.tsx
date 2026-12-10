@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { BackLink } from '@/components/BackLink'
+import { PageHeader } from '@/components/PageHeader'
 import { useAdminOperator, useUpdateOperator } from '@/hooks/useAdmin'
 import type { AdminOperatorDetail } from '@/api/admin'
 
@@ -50,10 +51,12 @@ function EditForm({ operator }: { operator: AdminOperatorDetail }) {
     <div className="flex flex-col gap-6">
       <BackLink to={backTo}>{operator.company_name}</BackLink>
 
+      <PageHeader
+        title={t('admin.operatorEdit.title')}
+        description={t('pageHelp.adminOperatorEdit')}
+      />
+
       <Card className="max-w-xl">
-        <CardHeader>
-          <CardTitle>{t('admin.operatorEdit.title')}</CardTitle>
-        </CardHeader>
         <CardContent>
           <form onSubmit={onSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">

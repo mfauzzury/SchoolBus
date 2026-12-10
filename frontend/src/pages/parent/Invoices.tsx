@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Pagination } from '@/components/ui/pagination'
+import { PageHeader } from '@/components/PageHeader'
 import { useMyInvoices, useMyStudents } from '@/hooks/useParentPortal'
 import { usePagination } from '@/hooks/usePagination'
 import type { Invoice } from '@/api/parentPortal'
@@ -85,6 +86,18 @@ export function ParentInvoices() {
 
   return (
     <div className="flex flex-col gap-6">
+      <PageHeader
+        title={t('nav.invoices')}
+        description={t('pageHelp.parentInvoices')}
+        action={
+          hasOutstandingBalance && (
+            <Link to="/parent/invoices/pay" className={cn(buttonVariants({ size: 'sm' }))}>
+              {t('parent.dashboard.payNow')}
+            </Link>
+          )
+        }
+      />
+
       {invoices?.length ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Card>
@@ -123,14 +136,6 @@ export function ParentInvoices() {
       ) : null}
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>{t('nav.invoices')}</CardTitle>
-          {hasOutstandingBalance && (
-            <Link to="/parent/invoices/pay" className={cn(buttonVariants({ size: 'sm' }))}>
-              {t('parent.dashboard.payNow')}
-            </Link>
-          )}
-        </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {isLoading ? (
             <p className="text-sm text-muted-foreground">{t('common.loading')}</p>

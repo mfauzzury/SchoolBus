@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Pagination } from '@/components/ui/pagination'
+import { PageHeader } from '@/components/PageHeader'
 import { useIsOperatorAdmin } from '@/hooks/useAuth'
 import { useCreateNextBills, useNextBills } from '@/hooks/useNextBills'
 import { usePagination } from '@/hooks/usePagination'
@@ -111,16 +112,16 @@ export function NextBills() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-medium">{t('operator.nextBills.title')}</h1>
-        <p className="text-sm text-muted-foreground">
-          {manual
+      <PageHeader
+        title={t('operator.nextBills.title')}
+        description={
+          manual
             ? t('operator.nextBills.manualIntro')
             : data.is_current_month
-              ? t('operator.nextBills.autoIntroNow')
-              : t('operator.nextBills.autoIntro', { month: monthName })}
-        </p>
-      </div>
+            ? t('operator.nextBills.autoIntroNow')
+            : t('operator.nextBills.autoIntro', { month: monthName })
+        }
+      />
 
       {createBills.isSuccess && (
         <Card size="sm" className="bg-emerald-50 text-emerald-950 ring-emerald-300/70 dark:bg-emerald-400/10 dark:text-emerald-100 dark:ring-emerald-400/30">
