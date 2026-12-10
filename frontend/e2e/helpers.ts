@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 /** Unique-ish suffix so repeated runs against the same dev DB don't collide. */
 export function unique(): string {
@@ -52,4 +52,13 @@ export async function verifyEmailViaUi(page: Page, email: string) {
   await page.click('button:has-text("Send code")')
   await page.fill('#email_code', await readEmailedCode(email, before))
   await page.click('button:has-text("Verify")')
+}
+
+/**
+ * An operator with no families yet gets the guided tour on the dashboard, once
+ * per browser, so a test using a brand-new operator has to close it first.
+ */
+export async function closeTour(page: Page) {
+  await page.click('.driver-popover-close-btn')
+  await expect(page.locator('.driver-popover')).toHaveCount(0)
 }

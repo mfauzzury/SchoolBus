@@ -18,6 +18,8 @@ export interface SidebarItem {
 }
 
 export interface SidebarGroup {
+  /** Lets the guided tour point at this group. */
+  tourId?: string
   title: string
   items: SidebarItem[]
 }
@@ -55,7 +57,7 @@ export function SidebarShell({
   const nav = (onNavigate?: () => void) => (
     <nav className="flex flex-col gap-4">
       {visible.map((group) => (
-        <div key={group.title} className="flex flex-col gap-0.5">
+        <div key={group.title} data-tour={group.tourId} className="flex flex-col gap-0.5">
           <span className="px-2 text-[11px] uppercase tracking-wider text-muted-foreground/70">
             {group.title}
           </span>
@@ -133,6 +135,7 @@ export function SidebarShell({
               size="icon"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle menu"
+              data-tour="menu-button"
             >
               {mobileOpen ? <X /> : <Menu />}
             </Button>

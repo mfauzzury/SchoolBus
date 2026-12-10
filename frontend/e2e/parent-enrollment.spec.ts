@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { loginAs, unique, verifyEmailViaUi } from './helpers'
+import { closeTour, loginAs, unique, verifyEmailViaUi } from './helpers'
 
 /**
  * The full golden path: operator sets up a route with a rate card, a parent
@@ -24,6 +24,7 @@ test.describe.serial('Parent enrollment golden path', () => {
     await page.fill('#password', 'password123')
     await page.click('button[type="submit"]:has-text("Start free")')
     await expect(page).toHaveURL(/\/operator\/dashboard/)
+    await closeTour(page)
 
     operatorCode = (await page.locator('span.tracking-\\[0\\.3em\\]').textContent())?.trim() ?? ''
     expect(operatorCode).toMatch(/^\d{5}$/)

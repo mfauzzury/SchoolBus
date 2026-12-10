@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { unique, verifyEmailViaUi } from './helpers'
+import { closeTour, unique, verifyEmailViaUi } from './helpers'
 
 test.describe.serial('Operator workflow', () => {
   const suffix = unique()
@@ -18,6 +18,18 @@ test.describe.serial('Operator workflow', () => {
     await page.click('button[type="submit"]:has-text("Start free")')
 
     await expect(page).toHaveURL(/\/operator\/dashboard/)
+
+    // First time in: the guided tour starts by itself, and the checklist is waiting under it.
+    await expect(page.locator('.driver-popover-title')).toHaveText('Welcome!')
+    await closeTour(page)
+    await expect(page.getByText('0 of 5 done')).toBeVisible()
+    // Closed once, it stays closed; the button brings it back.
+    await page.reload()
+    await expect(page.getByText('0 of 5 done')).toBeVisible()
+    await expect(page.locator('.driver-popover')).toHaveCount(0)
+    await page.click('button:has-text("Show me around")')
+    await closeTour(page)
+
     await expect(page.getByText('Your Operator ID')).toBeVisible()
     await expect(page.getByTestId('registration-link')).toHaveText(/\/register\/\d{5}$/)
   })
@@ -28,6 +40,7 @@ test.describe.serial('Operator workflow', () => {
     await page.fill('#password', 'password123')
     await page.click('button[type="submit"]')
     await expect(page).toHaveURL(/\/operator\/dashboard/)
+    await closeTour(page)
 
     // Fleet pages (buses, staff, routes) are in the sidebar under "Fleet management"
 
@@ -70,6 +83,7 @@ test.describe.serial('Operator workflow', () => {
     await page.fill('#password', 'password123')
     await page.click('button[type="submit"]')
     await expect(page).toHaveURL(/\/operator\/dashboard/)
+    await closeTour(page)
 
     await page.goto('/operator/buses')
     await page.click('tr:has-text("WXX1234") button:has-text("Edit")')
