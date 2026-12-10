@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { BackLink } from '@/components/BackLink'
+import { PageHeader } from '@/components/PageHeader'
 import { useAnnouncements, useSaveAnnouncement } from '@/hooks/useAdmin'
 import { fromLocalInput, toLocalInput } from '@/lib/contact'
 import type { Announcement } from '@/api/admin'
@@ -61,13 +62,12 @@ function AnnouncementForm({ announcement }: { announcement?: Announcement }) {
     <div className="flex flex-col gap-6">
       <BackLink to="/admin/announcements">{t('admin.announcements.back')}</BackLink>
 
+      <PageHeader
+        title={announcement ? t('admin.announcements.editTitle') : t('admin.announcements.add')}
+        description={t('admin.announcements.formHelp')}
+      />
+
       <Card className="max-w-xl">
-        <CardHeader>
-          <CardTitle>
-            {announcement ? t('admin.announcements.editTitle') : t('admin.announcements.add')}
-          </CardTitle>
-          <p className="text-sm text-muted-foreground">{t('admin.announcements.formHelp')}</p>
-        </CardHeader>
         <CardContent>
           <form onSubmit={onSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">

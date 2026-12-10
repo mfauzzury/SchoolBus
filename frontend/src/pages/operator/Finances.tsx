@@ -27,6 +27,7 @@ import { useRoutes } from '@/hooks/useRoutes'
 import { useDashboardSummary, useInvoices } from '@/hooks/useFinances'
 import { OutstandingTab } from '@/components/finances/OutstandingTab'
 import { TransactionsTab } from '@/components/finances/TransactionsTab'
+import { PageHeader } from '@/components/PageHeader'
 import { usePagination } from '@/hooks/usePagination'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { invoicesExportUrl, type LedgerInvoice } from '@/api/finances'
@@ -326,7 +327,10 @@ export function Finances() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-medium">{t('operator.finances.title')}</h1>
+      <PageHeader
+        title={t('operator.finances.title')}
+        description={t('pageHelp.finances')}
+      />
 
       <TabBar tabs={TABS.map((value) => ({ value, label: tabLabels[value] }))} value={tab} onChange={setTab} />
 

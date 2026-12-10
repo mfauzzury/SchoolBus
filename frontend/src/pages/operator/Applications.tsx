@@ -22,6 +22,7 @@ import {
 import { Label } from '@/components/ui/label'
 import { Pagination } from '@/components/ui/pagination'
 import { TabBar } from '@/components/TabBar'
+import { PageHeader } from '@/components/PageHeader'
 import { useStudentApplications } from '@/hooks/useStudentApplications'
 import { useTransitRequests } from '@/hooks/useTransitRequests'
 import { TransitRequestsTab } from '@/pages/operator/TransitRequests'
@@ -61,7 +62,10 @@ export function Applications() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-semibold">{t('operator.applications.title')}</h1>
+      <PageHeader
+        title={t('operator.applications.title')}
+        description={t('pageHelp.applications')}
+      />
       <TabBar
         tabs={[
           { value: 'children', label: withCount(t('operator.applications.tabChildren'), pendingChildren?.length) },

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BusFront, CircleCheck, Clock, Phone, UserX } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { PageHeader } from '@/components/PageHeader'
 import { buttonVariants } from '@/components/ui/button'
 import { BusMap } from '@/components/BusMap'
 import { useNow, useParentTrips, useTimeFormat } from '@/hooks/useTracking'
@@ -210,7 +211,7 @@ export function ParentTrack() {
   if (!selected) {
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="text-xl font-medium">{t('tracking.title')}</h1>
+        <PageHeader title={t('tracking.title')} description={t('tracking.subtitle')} />
         <MapPlaceholder title={t('tracking.noTripsTitle')} body={t('tracking.noTripsBody')} className="rounded-2xl border" />
       </div>
     )
@@ -248,8 +249,7 @@ export function ParentTrack() {
   return (
     <div className="flex flex-col gap-4">
       <div className="hidden lg:block">
-        <h1 className="text-xl font-medium">{t('tracking.title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('tracking.subtitle')}</p>
+        <PageHeader title={t('tracking.title')} description={t('tracking.subtitle')} />
       </div>
       <ChildChips items={items} selectedId={selected.student.id} onSelect={setSelectedId} className="hidden lg:flex" />
 

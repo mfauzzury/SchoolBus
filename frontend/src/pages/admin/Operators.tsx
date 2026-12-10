@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Pagination } from '@/components/ui/pagination'
@@ -15,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { PageHeader } from '@/components/PageHeader'
 import { useAdminOperators, usePlans } from '@/hooks/useAdmin'
 import { planUsage } from '@/lib/plans'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
@@ -121,10 +122,12 @@ export function AdminOperators() {
 
   return (
     <div className="flex flex-col gap-6">
+      <PageHeader
+        title={t('admin.operators.title')}
+        description={t('pageHelp.adminOperators')}
+      />
+
       <Card>
-        <CardHeader>
-          <CardTitle>{t('admin.operators.title')}</CardTitle>
-        </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-wrap items-end gap-4">
             <div className="flex min-w-48 flex-1 flex-col gap-1.5">

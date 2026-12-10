@@ -22,6 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { PageHeader } from '@/components/PageHeader'
 import { useDeletePlan, usePlans } from '@/hooks/useAdmin'
 import { useCan } from '@/hooks/useAuth'
 import { formatMoney } from '@/lib/utils'
@@ -34,16 +35,17 @@ export function AdminPlans() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-medium">{t('admin.plans.title')}</h1>
-        {canManage && (
-          <Link to="/admin/plans/new" className={cn(buttonVariants())}>
-            {t('admin.plans.add')}
-          </Link>
-        )}
-      </div>
-
-      <p className="text-sm text-muted-foreground">{t('admin.plans.intro')}</p>
+      <PageHeader
+        title={t('admin.plans.title')}
+        description={t('admin.plans.intro')}
+        action={
+          canManage && (
+            <Link to="/admin/plans/new" className={cn(buttonVariants())}>
+              {t('admin.plans.add')}
+            </Link>
+          )
+        }
+      />
 
       <Card>
         <CardContent className="flex flex-col gap-4">

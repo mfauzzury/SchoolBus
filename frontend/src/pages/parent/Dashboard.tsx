@@ -28,6 +28,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Pagination } from '@/components/ui/pagination'
+import { PageHeader } from '@/components/PageHeader'
 import { useMe } from '@/hooks/useAuth'
 import { usePagination } from '@/hooks/usePagination'
 import {
@@ -120,9 +121,10 @@ export function ParentDashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-medium">
-        {t('parent.dashboard.welcome', { name: data?.user.name })}
-      </h1>
+      <PageHeader
+        title={t('parent.dashboard.welcome', { name: data?.user.name })}
+        description={t('pageHelp.parentDashboard')}
+      />
 
       {depositPayFailed && (
         <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">

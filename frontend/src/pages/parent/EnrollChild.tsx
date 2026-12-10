@@ -12,7 +12,7 @@ import { FieldError } from '@/components/FieldError'
 import { IcSummary } from '@/components/IcSummary'
 import { SchoolSelect } from '@/components/SchoolSelect'
 import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   Select,
   SelectContent,
@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { PageHeader } from '@/components/PageHeader'
 import {
   useParentRoutes,
   usePaymentConfig,
@@ -130,97 +131,100 @@ export function EnrollChild() {
   }
 
   return (
-    <Card className="max-w-lg">
-      <CardHeader>
-        <CardTitle>{t('parent.enroll.title')}</CardTitle>
-        <p className="text-sm text-muted-foreground">{t('parent.enroll.subtitle')}</p>
-      </CardHeader>
-      <CardContent>
-        <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)}>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="full_name">{t('parent.enroll.childFullName')}</Label>
-            <Input id="full_name" {...register('full_name')} />
-            {errors.full_name && (
-              <p className="text-sm text-destructive">{errors.full_name.message}</p>
-            )}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="ic_number">{t('parent.enroll.icNumber')}</Label>
-            <Input
-              id="ic_number"
-              inputMode="numeric"
-              maxLength={14}
-              placeholder={t('auth.registerParent.childIcNumberPlaceholder')}
-              {...withIcFormat(register('ic_number'))}
-            />
-            <p className="text-xs text-muted-foreground">{t('auth.registerParent.childIcNumberHint')}</p>
-            <IcSummary value={icNumber} />
-            <FieldError message={errors.ic_number?.message} />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="school_name">{t('parent.enroll.school')}</Label>
-            <SchoolSelect
-              id="school_name"
-              schools={schools}
-              value={schoolName}
-              onChange={(school) => setValue('school_name', school, { shouldValidate: true })}
-            />
-            <FieldError message={errors.school_name?.message} />
-          </div>
+    <div className="flex max-w-lg flex-col gap-6">
+      <PageHeader
+        title={t('parent.enroll.title')}
+        description={t('parent.enroll.subtitle')}
+      />
 
-          <div className="flex flex-col gap-1.5">
-            <Label>{t('parent.enroll.package')}</Label>
-            <Select
-              items={{ one_way: t('common.package.one_way'), return: t('common.package.return') }}
-              value={packageType}
-              onValueChange={(v) => setValue('package_type', v as ApplyForm['package_type'])}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="one_way">{t('common.package.one_way')}</SelectItem>
-                <SelectItem value="return">{t('common.package.return')}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="parent_note">{t('parent.enroll.noteLabel')}</Label>
-            <Textarea
-              id="parent_note"
-              rows={3}
-              maxLength={1000}
-              placeholder={t('parent.enroll.notePlaceholder')}
-              {...register('parent_note')}
-            />
-          </div>
-
-          {depositRequired && (
-            <div className="flex flex-col gap-1 rounded-lg border bg-muted/40 p-3 text-sm">
-              <span className="font-medium">
-                {t('parent.enroll.depositTitle', { amount: formatMoney(paymentConfig!.deposit_amount ?? 0) })}
-              </span>
-              <span className="text-muted-foreground">{t('parent.enroll.depositExplain')}</span>
-              {paymentConfig?.deposit_note && (
-                <span className="whitespace-pre-line">{paymentConfig.deposit_note}</span>
+      <Card>
+        <CardContent>
+          <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)}>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="full_name">{t('parent.enroll.childFullName')}</Label>
+              <Input id="full_name" {...register('full_name')} />
+              {errors.full_name && (
+                <p className="text-sm text-destructive">{errors.full_name.message}</p>
               )}
             </div>
-          )}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="ic_number">{t('parent.enroll.icNumber')}</Label>
+              <Input
+                id="ic_number"
+                inputMode="numeric"
+                maxLength={14}
+                placeholder={t('auth.registerParent.childIcNumberPlaceholder')}
+                {...withIcFormat(register('ic_number'))}
+              />
+              <p className="text-xs text-muted-foreground">{t('auth.registerParent.childIcNumberHint')}</p>
+              <IcSummary value={icNumber} />
+              <FieldError message={errors.ic_number?.message} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="school_name">{t('parent.enroll.school')}</Label>
+              <SchoolSelect
+                id="school_name"
+                schools={schools}
+                value={schoolName}
+                onChange={(school) => setValue('school_name', school, { shouldValidate: true })}
+              />
+              <FieldError message={errors.school_name?.message} />
+            </div>
 
-          {(submit.isError || startDeposit.isError) && !depositPending && (
-            <p className="text-sm text-destructive">{t('parent.enroll.enrollError')}</p>
-          )}
+            <div className="flex flex-col gap-1.5">
+              <Label>{t('parent.enroll.package')}</Label>
+              <Select
+                items={{ one_way: t('common.package.one_way'), return: t('common.package.return') }}
+                value={packageType}
+                onValueChange={(v) => setValue('package_type', v as ApplyForm['package_type'])}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="one_way">{t('common.package.one_way')}</SelectItem>
+                  <SelectItem value="return">{t('common.package.return')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-          <Button type="submit" disabled={submit.isPending || startDeposit.isPending}>
-            {submit.isPending || startDeposit.isPending
-              ? t('parent.enroll.submitting')
-              : depositRequired
-                ? t('parent.enroll.submitAndPay', { amount: formatMoney(paymentConfig!.deposit_amount ?? 0) })
-                : t('parent.enroll.submit')}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="parent_note">{t('parent.enroll.noteLabel')}</Label>
+              <Textarea
+                id="parent_note"
+                rows={3}
+                maxLength={1000}
+                placeholder={t('parent.enroll.notePlaceholder')}
+                {...register('parent_note')}
+              />
+            </div>
+
+            {depositRequired && (
+              <div className="flex flex-col gap-1 rounded-lg border bg-muted/40 p-3 text-sm">
+                <span className="font-medium">
+                  {t('parent.enroll.depositTitle', { amount: formatMoney(paymentConfig!.deposit_amount ?? 0) })}
+                </span>
+                <span className="text-muted-foreground">{t('parent.enroll.depositExplain')}</span>
+                {paymentConfig?.deposit_note && (
+                  <span className="whitespace-pre-line">{paymentConfig.deposit_note}</span>
+                )}
+              </div>
+            )}
+
+            {(submit.isError || startDeposit.isError) && !depositPending && (
+              <p className="text-sm text-destructive">{t('parent.enroll.enrollError')}</p>
+            )}
+
+            <Button type="submit" disabled={submit.isPending || startDeposit.isPending}>
+              {submit.isPending || startDeposit.isPending
+                ? t('parent.enroll.submitting')
+                : depositRequired
+                  ? t('parent.enroll.submitAndPay', { amount: formatMoney(paymentConfig!.deposit_amount ?? 0) })
+                  : t('parent.enroll.submit')}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
   )
 }

@@ -147,7 +147,7 @@ export function OperatorLayout() {
             {data?.tenant?.logo_url && (
               <img src={data.tenant.logo_url} alt="" className="size-6 shrink-0 rounded object-cover" />
             )}
-            <span className="truncate">{data?.tenant?.company_name}</span>
+            <span className="line-clamp-2 break-words">{data?.tenant?.company_name}</span>
           </>
         ),
       }}

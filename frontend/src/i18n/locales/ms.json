@@ -2518,5 +2518,32 @@
       "title": "Mula Percuma: Daftar Pengendali Bas Sekolah | {{brand}}",
       "description": "Cipta akaun pengendali dalam beberapa minit dan mula menerima permohonan ibu bapa, bil dan bayaran dalam talian untuk perniagaan bas sekolah anda."
     }
+  },
+  "pageHelp": {
+    "operatorDashboard": "Perkara yang perlu anda uruskan hari ini, dan keadaan kewangan anda.",
+    "students": "Semua kanak-kanak yang menaiki bas anda.",
+    "applications": "Ibu bapa dan pusat transit yang memohon tempat. Lulus atau tolak di sini.",
+    "staff": "Pemandu dan konduktor anda.",
+    "buses": "Bas anda dan bilangan tempat duduk setiap satu.",
+    "routes": "Ke mana setiap bas pergi, tempat ia berhenti dan bayaran bulanan ibu bapa.",
+    "finances": "Bil, wang diterima dan siapa yang masih berhutang.",
+    "settingsGeneral": "Butiran syarikat, logo, akaun bank dan nota bayaran anda.",
+    "settingsBilling": "Tarikh akhir bil, diskaun dan deposit.",
+    "routeForm": "Tetapkan perhentian, tambang, bas dan kru, satu langkah demi satu langkah.",
+    "adminDashboard": "Keadaan platform, dan perkara yang perlu anda uruskan.",
+    "adminOperators": "Semua pengendali bas di platform. Buka satu untuk melihat butirannya.",
+    "adminOperatorEdit": "Ubah nama syarikat dan butiran hubungan pengendali ini.",
+    "adminTransitCenterEdit": "Ubah butiran dan log masuk pusat ini.",
+    "adminTransactions": "Wang yang dibayar ibu bapa kepada pengendali, dan cubaan bayaran dalam talian.",
+    "adminInbox": "Mesej yang dihantar kepada pasukan platform.",
+    "adminTeam": "Siapa yang boleh log masuk ke laman admin ini, dan apa yang setiap orang boleh buat.",
+    "adminActivity": "Rekod siapa buat apa, dan bila.",
+    "adminMessages": "E-mel yang dihantar oleh platform, ayatnya dan apa yang telah dihantar.",
+    "adminSystem": "Semak semuanya berjalan, dan tetapkan jenama, e-mel dan WhatsApp.",
+    "transitHome": "Kanak-kanak anda yang menaiki bas, harga dan pengendali bas anda.",
+    "transitStudents": "Kanak-kanak dari pusat anda yang menaiki bas atau sedang menunggu.",
+    "transitApply": "Minta pengendali bas membawa seorang kanak-kanak.",
+    "parentDashboard": "Anak-anak anda, bil perlu dibayar dan pengendali bas anda.",
+    "parentInvoices": "Bil bulanan dan resit anda."
   }
 }

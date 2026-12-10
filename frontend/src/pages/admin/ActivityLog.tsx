@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { PageHeader } from '@/components/PageHeader'
 import { useActivity, useActivityActions, useTeam } from '@/hooks/useAdmin'
 import type { ActivityEntry } from '@/api/admin'
 
@@ -61,7 +62,10 @@ export function AdminActivityLog() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-medium">{t('admin.activity.title')}</h1>
+      <PageHeader
+        title={t('admin.activity.title')}
+        description={t('pageHelp.adminActivity')}
+      />
 
       <Card>
         <CardContent className="flex flex-col gap-4">

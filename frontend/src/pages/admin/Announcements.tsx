@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
+import { PageHeader } from '@/components/PageHeader'
 import { useAnnouncements, useDeleteAnnouncement } from '@/hooks/useAdmin'
 import { cn } from '@/lib/utils'
 import type { Announcement } from '@/api/admin'
@@ -43,14 +44,15 @@ export function AdminAnnouncements() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-medium">{t('admin.announcements.title')}</h1>
-        <Link to="/admin/announcements/new" className={cn(buttonVariants())}>
-          {t('admin.announcements.add')}
-        </Link>
-      </div>
-
-      <p className="text-sm text-muted-foreground">{t('admin.announcements.intro')}</p>
+      <PageHeader
+        title={t('admin.announcements.title')}
+        description={t('admin.announcements.intro')}
+        action={
+          <Link to="/admin/announcements/new" className={cn(buttonVariants())}>
+            {t('admin.announcements.add')}
+          </Link>
+        }
+      />
 
       <Card>
         <CardContent className="flex flex-col gap-4">

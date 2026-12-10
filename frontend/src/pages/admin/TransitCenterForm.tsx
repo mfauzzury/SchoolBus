@@ -11,6 +11,7 @@ import { BackLink } from '@/components/BackLink'
 import { LocationMap } from '@/components/LocationMap'
 import { OpenInMaps } from '@/components/OpenInMaps'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { PageHeader } from '@/components/PageHeader'
 import { apiErrorMessage } from '@/lib/apiError'
 import type { LatLng } from '@/lib/map'
 import { useCan } from '@/hooks/useAuth'
@@ -141,11 +142,12 @@ export function AdminTransitCenterForm() {
     <div className="flex flex-col gap-6">
       <BackLink to="/admin/transit-centers">{t('admin.transitCenters.title')}</BackLink>
 
+      <PageHeader
+        title={centerId ? center?.name : t('operator.transitCenters.add')}
+        description={centerId ? t('pageHelp.adminTransitCenterEdit') : t('admin.transitCenters.addHelp')}
+      />
+
       <Card className="max-w-xl">
-        <CardHeader>
-          <CardTitle>{centerId ? center?.name : t('operator.transitCenters.add')}</CardTitle>
-          {!centerId && <p className="text-sm text-muted-foreground">{t('admin.transitCenters.addHelp')}</p>}
-        </CardHeader>
         <CardContent>
           <form onSubmit={onSubmit} className="flex flex-col gap-4">
             <fieldset disabled={!canEdit} className="flex flex-col gap-4">

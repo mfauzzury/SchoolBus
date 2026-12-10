@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { BackLink } from '@/components/BackLink'
+import { PageHeader } from '@/components/PageHeader'
 import { useAddTeamMember } from '@/hooks/useAdmin'
 import { TEAM_LEVELS, type TeamLevel } from '@/lib/platform'
 
@@ -34,11 +35,12 @@ export function AdminTeamAdd() {
     <div className="flex flex-col gap-6">
       <BackLink to="/admin/team">{t('admin.team.back')}</BackLink>
 
+      <PageHeader
+        title={t('admin.team.add')}
+        description={t('admin.team.addHelp')}
+      />
+
       <Card className="max-w-xl">
-        <CardHeader>
-          <CardTitle>{t('admin.team.add')}</CardTitle>
-          <p className="text-sm text-muted-foreground">{t('admin.team.addHelp')}</p>
-        </CardHeader>
         <CardContent>
           <form onSubmit={onSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">

@@ -23,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { PageHeader } from '@/components/PageHeader'
 import {
   useChangeTeamLevel,
   useDeactivateTeamMember,
@@ -50,12 +51,15 @@ export function AdminTeam() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-medium">{t('admin.team.title')}</h1>
-        <Link to="/admin/team/new" className={cn(buttonVariants())}>
-          {t('admin.team.add')}
-        </Link>
-      </div>
+      <PageHeader
+        title={t('admin.team.title')}
+        description={t('pageHelp.adminTeam')}
+        action={
+          <Link to="/admin/team/new" className={cn(buttonVariants())}>
+            {t('admin.team.add')}
+          </Link>
+        }
+      />
 
       <Card>
         <CardHeader>

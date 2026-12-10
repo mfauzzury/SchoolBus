@@ -16,6 +16,7 @@ import { useNextBillsSummary } from '@/hooks/useNextBills'
 import { RegistrationShareCard } from '@/components/RegistrationShareCard'
 import { MonthlyCollectionsChart } from '@/components/charts/MonthlyCollectionsChart'
 import { SeatUsageMeters } from '@/components/charts/SeatUsageMeters'
+import { PageHeader } from '@/components/PageHeader'
 import { cn, formatMoney } from '@/lib/utils'
 
 function StatCard({
@@ -61,12 +62,13 @@ export function OperatorDashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-medium">
-        {t('operator.dashboard.welcome', {
-          name: data?.user.name,
-          company: tenant?.company_name,
-        })}
-      </h1>
+      <PageHeader
+        title={t('operator.dashboard.welcome', {
+                name: data?.user.name,
+                company: tenant?.company_name,
+              })}
+        description={t('pageHelp.operatorDashboard')}
+      />
 
       <Card
         size="sm"
