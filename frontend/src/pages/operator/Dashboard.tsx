@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarClock, ClipboardList } from 'lucide-react'
+import { CalendarClock, ClipboardList, Compass } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useMe } from '@/hooks/useAuth'
 import { useTenant } from '@/hooks/useTenant'
@@ -17,6 +17,10 @@ import { RegistrationShareCard } from '@/components/RegistrationShareCard'
 import { MonthlyCollectionsChart } from '@/components/charts/MonthlyCollectionsChart'
 import { SeatUsageMeters } from '@/components/charts/SeatUsageMeters'
 import { PageHeader } from '@/components/PageHeader'
+import { GettingStarted, type SetupStep } from '@/components/operator/GettingStarted'
+import { useOperatorTour } from '@/components/operator/useOperatorTour'
+import { hasSeen, markSeen } from '@/lib/onboarding'
+import { profileItems } from '@/lib/profileCompleteness'
 import { cn, formatMoney } from '@/lib/utils'
 
 function StatCard({
@@ -54,6 +58,39 @@ export function OperatorDashboard() {
   const { data: pendingApplications } = useStudentApplications({ status: 'pending' })
   const { data: nextBills } = useNextBillsSummary()
   const pendingCount = pendingApplications?.length ?? 0
+  const { data: applications } = useStudentApplications({})
+
+  // First-time help. Nothing is judged until the lists it depends on have arrived.
+  const loaded = Boolean(data && tenant && buses && staff && routes && students && applications)
+  const hasFamilies = Boolean(students?.length || applications?.length)
+  const hasActivity = hasFamilies || Boolean(invoices?.length)
+  const tourKey = `tour-seen:${data?.user.id}`
+  const checklistKey = `getting-started-hidden:${data?.user.id}`
+  const [hiddenNow, setHiddenNow] = useState(false)
+  const startTour = useOperatorTour({
+    autoStart: loaded && !hasFamilies && !data?.impersonating && !hasSeen(tourKey),
+    seenKey: tourKey,
+  })
+
+  const detailItems = profileItems({
+    ...tenant,
+    bank_name: tenant?.bank_details?.bank_name,
+    account_number: tenant?.bank_details?.account_number,
+    account_holder: tenant?.bank_details?.account_holder,
+  }).filter((item) => ['contactPhone', 'address', 'bank'].includes(item.key))
+  const setupSteps: SetupStep[] = [
+    { key: 'details', done: detailItems.every((item) => item.done), to: '/operator/settings' },
+    { key: 'bus', done: Boolean(buses?.length), to: '/operator/buses' },
+    { key: 'driver', done: Boolean(staff?.some((member) => member.role === 'driver')), to: '/operator/staff' },
+    { key: 'route', done: Boolean(routes?.length), to: '/operator/routes/new' },
+    {
+      key: 'share',
+      done: hasFamilies,
+      onAction: () => document.querySelector('[data-tour="share"]')?.scrollIntoView({ behavior: 'smooth' }),
+    },
+  ]
+  const showChecklist =
+    loaded && !hiddenNow && !hasSeen(checklistKey) && setupSteps.some((step) => !step.done)
 
   const collectionRate =
     summary && summary.total_expected > 0
@@ -68,7 +105,23 @@ export function OperatorDashboard() {
                 company: tenant?.company_name,
               })}
         description={t('pageHelp.operatorDashboard')}
+        action={
+          <Button type="button" variant="outline" size="sm" data-tour="replay-tour" onClick={startTour}>
+            <Compass aria-hidden />
+            {t('operator.dashboard.tour.replay')}
+          </Button>
+        }
       />
+
+      {showChecklist && (
+        <GettingStarted
+          steps={setupSteps}
+          onHide={() => {
+            markSeen(checklistKey)
+            setHiddenNow(true)
+          }}
+        />
+      )}
 
       <Card
         size="sm"
@@ -134,44 +187,46 @@ export function OperatorDashboard() {
         </Card>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard
-          label={t('operator.finances.totalExpected')}
-          value={`RM ${formatMoney(summary?.total_expected ?? 0)}`}
-        />
-        <StatCard
-          label={t('operator.finances.totalCollected')}
-          value={
-            <>
-              RM {formatMoney(summary?.total_collected ?? 0)}
-              <span className="ml-2 text-xs font-normal text-muted-foreground">
-                {collectionRate}%
-              </span>
-            </>
-          }
-        >
-          <div
-            role="meter"
-            aria-label={t('operator.dashboard.charts.collectionRate', { percent: collectionRate })}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={collectionRate}
-            title={t('operator.dashboard.charts.collectionRate', { percent: collectionRate })}
-            className="h-1.5 overflow-hidden rounded-full"
-            style={{ backgroundColor: 'color-mix(in oklab, var(--viz-collected) 18%, transparent)' }}
+      {hasActivity && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatCard
+            label={t('operator.finances.totalExpected')}
+            value={`RM ${formatMoney(summary?.total_expected ?? 0)}`}
+          />
+          <StatCard
+            label={t('operator.finances.totalCollected')}
+            value={
+              <>
+                RM {formatMoney(summary?.total_collected ?? 0)}
+                <span className="ml-2 text-xs font-normal text-muted-foreground">
+                  {collectionRate}%
+                </span>
+              </>
+            }
           >
             <div
-              className="h-full rounded-full"
-              style={{ width: `${collectionRate}%`, backgroundColor: 'var(--viz-collected)' }}
-            />
-          </div>
-        </StatCard>
-        <StatCard
-          label={t('operator.finances.totalOutstanding')}
-          value={`RM ${formatMoney(summary?.total_outstanding ?? 0)}`}
-        />
-        <StatCard label={t('operator.finances.overdueCount')} value={summary?.overdue_count ?? 0} />
-      </div>
+              role="meter"
+              aria-label={t('operator.dashboard.charts.collectionRate', { percent: collectionRate })}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={collectionRate}
+              title={t('operator.dashboard.charts.collectionRate', { percent: collectionRate })}
+              className="h-1.5 overflow-hidden rounded-full"
+              style={{ backgroundColor: 'color-mix(in oklab, var(--viz-collected) 18%, transparent)' }}
+            >
+              <div
+                className="h-full rounded-full"
+                style={{ width: `${collectionRate}%`, backgroundColor: 'var(--viz-collected)' }}
+              />
+            </div>
+          </StatCard>
+          <StatCard
+            label={t('operator.finances.totalOutstanding')}
+            value={`RM ${formatMoney(summary?.total_outstanding ?? 0)}`}
+          />
+          <StatCard label={t('operator.finances.overdueCount')} value={summary?.overdue_count ?? 0} />
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label={t('nav.students')} value={students?.length ?? 0} />
@@ -180,38 +235,42 @@ export function OperatorDashboard() {
         <StatCard label={t('nav.routes')} value={routes?.length ?? 0} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="text-base">
-              {t('operator.dashboard.charts.collectionsTitle')}
-            </CardTitle>
-            <p className="text-sm text-muted-foreground">
-              {t('operator.dashboard.charts.collectionsDescription')}
-            </p>
-          </CardHeader>
-          <CardContent>
-            <MonthlyCollectionsChart invoices={invoices ?? []} />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">{t('operator.dashboard.charts.seatsTitle')}</CardTitle>
-            <p className="text-sm text-muted-foreground">
-              {t('operator.dashboard.charts.seatsDescription')}
-            </p>
-          </CardHeader>
-          <CardContent>
-            <SeatUsageMeters routes={routes ?? []} students={students ?? []} />
-          </CardContent>
-        </Card>
-      </div>
+      {hasActivity && (
+        <div className="grid gap-4 lg:grid-cols-3">
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="text-base">
+                {t('operator.dashboard.charts.collectionsTitle')}
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">
+                {t('operator.dashboard.charts.collectionsDescription')}
+              </p>
+            </CardHeader>
+            <CardContent>
+              <MonthlyCollectionsChart invoices={invoices ?? []} />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">{t('operator.dashboard.charts.seatsTitle')}</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                {t('operator.dashboard.charts.seatsDescription')}
+              </p>
+            </CardHeader>
+            <CardContent>
+              <SeatUsageMeters routes={routes ?? []} students={students ?? []} />
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {tenant && (
-        <RegistrationShareCard
-          operatorCode={tenant.operator_code}
-          companyName={tenant.company_name}
-        />
+        <div data-tour="share">
+          <RegistrationShareCard
+            operatorCode={tenant.operator_code}
+            companyName={tenant.company_name}
+          />
+        </div>
       )}
     </div>
   )

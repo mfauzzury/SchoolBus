@@ -58,6 +58,7 @@ export function OperatorLayout() {
       items: [{ to: '/operator/live', label: t('nav.tracker'), icon: Radio }],
     },
     {
+      tourId: 'nav-people',
       title: t('nav.groupPeople'),
       items: [
         { to: '/operator/students', label: t('nav.students'), icon: GraduationCap },
@@ -71,6 +72,7 @@ export function OperatorLayout() {
       ],
     },
     {
+      tourId: 'nav-fleet',
       title: t('nav.groupFleet'),
       items: [
         { to: '/operator/staff', label: t('nav.staff'), icon: IdCard },
@@ -80,6 +82,7 @@ export function OperatorLayout() {
       ],
     },
     {
+      tourId: 'nav-money',
       title: t('nav.groupMoney'),
       items: [
         { to: '/operator/finances', label: t('nav.finances'), icon: Wallet },
