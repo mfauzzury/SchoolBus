@@ -225,7 +225,8 @@ export function ParentProfilePage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <TabBar tabs={tabs} value={tab} onChange={setTab} />
-        <Button type="button" variant="outline" size="sm" onClick={() => logout.mutate()}>
+        {/* On wide screens the top bar already has Log out. */}
+        <Button type="button" variant="outline" size="sm" className="lg:hidden" onClick={() => logout.mutate()}>
           {t('common.logOut')}
         </Button>
       </div>

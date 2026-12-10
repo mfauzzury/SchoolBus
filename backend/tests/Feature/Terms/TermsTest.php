@@ -290,7 +290,10 @@ class TermsTest extends TestCase
     {
         [$parent] = $this->createParent($this->operator());
 
-        $this->actingAs($parent)->getJson('/api/parent/terms-acceptance')->assertOk()->assertExactJson([]);
+        $response = $this->actingAs($parent)->getJson('/api/parent/terms-acceptance')->assertOk();
+
+        // The page checks for null; an empty object would look like an agreement and break it.
+        $this->assertSame('null', $response->getContent());
     }
 
     public function test_the_operator_sees_what_the_parent_accepted_on_the_application(): void
