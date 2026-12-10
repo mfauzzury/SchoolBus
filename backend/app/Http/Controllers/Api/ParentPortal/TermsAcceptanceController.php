@@ -18,7 +18,8 @@ class TermsAcceptanceController extends Controller
             : null;
 
         if (! $acceptance || ! $acceptance->terms) {
-            return response()->json(null);
+            // Not response()->json(null): that sends {}, which the page takes for an agreement.
+            return response('null', 200, ['Content-Type' => 'application/json']);
         }
 
         $terms = $acceptance->terms;
