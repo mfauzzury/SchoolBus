@@ -14,6 +14,9 @@ class Trip extends Model
 {
     use BelongsToTenant, HasFactory;
 
+    /** A school run is over well within this. A trip still running after it was forgotten. */
+    public const MAX_HOURS = 3;
+
     protected $fillable = [
         'tenant_id',
         'route_id',
@@ -43,6 +46,26 @@ class Trip extends Model
             $day->copy()->startOfDay()->setTimezone(config('app.timezone')),
             $day->copy()->endOfDay()->setTimezone(config('app.timezone')),
         ]);
+    }
+
+    /** Running for longer than any school run takes. */
+    public function scopeForgotten(Builder $query): Builder
+    {
+        return $query->where('status', 'active')->where('started_at', '<', now()->subHours(self::MAX_HOURS));
+    }
+
+    public function isForgotten(): bool
+    {
+        return $this->status === 'active' && $this->started_at?->lt(now()->subHours(self::MAX_HOURS)) === true;
+    }
+
+    /**
+     * Ends a trip the driver did not, so nobody can go on following where they
+     * drive. It counts as ended when its time ran out, not when we noticed.
+     */
+    public function endAsForgotten(): void
+    {
+        $this->update(['status' => 'completed', 'ended_at' => $this->started_at->copy()->addHours(self::MAX_HOURS)]);
     }
 
     /** The day this trip is on, where the operators are. */

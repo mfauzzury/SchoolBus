@@ -78,6 +78,11 @@ class TripController extends Controller
 
         // A trip that isn't running has no bus to follow. The app stops sharing
         // location when it sees this, so a forgotten tracker can't run all day.
+        // Checked here as well as by the scheduler: this is where positions come in.
+        if ($trip->isForgotten()) {
+            $trip->endAsForgotten();
+        }
+
         abort_unless($trip->status === 'active', 409, 'This trip is not in progress.');
 
         $data = $request->validate([

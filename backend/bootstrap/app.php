@@ -26,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->command('invoices:generate-recurring')->daily();
 
+        $schedule->command('trips:end-forgotten')->everyFifteenMinutes();
+
         // Mornings in Malaysia, when parents are awake to read it.
         $schedule->command('notifications:send-reminders')
             ->dailyAt('09:00')

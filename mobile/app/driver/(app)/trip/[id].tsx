@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { View, Text, Pressable, ActivityIndicator, StyleSheet, FlatList, Linking, Alert } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
@@ -9,6 +10,7 @@ import { queueStatus } from '../../../../src/lib/boardingQueue'
 import { stopTracking } from '../../../../src/lib/tripTracking'
 import type { RosterStudent, StudentStatus, TripDirection } from '../../../../src/api/trips'
 import { BigButton, BrandHeader, cardStyle, Notice, RoundButton } from '../../../../src/components/driver'
+import { EndTripCheck } from '../../../../src/components/EndTripCheck'
 import { StudentPhoto } from '../../../../src/components/StudentPhoto'
 import { Badge, EmptyState } from '../../../../src/components/ui'
 import { formatTime } from '../../../../src/lib/format'
@@ -104,8 +106,15 @@ function StudentCard({
         </View>
       )}
 
-      {!done && (hasPin || !!student.school_phone) && (
+      {!done && (hasPin || !!student.school_phone || !!student.parent_profile?.phone) && (
         <View style={styles.chips}>
+          {!!student.parent_profile?.phone && (
+            <Chip
+              icon="call"
+              label="Call parent"
+              onPress={() => void Linking.openURL(`tel:${student.parent_profile!.phone}`)}
+            />
+          )}
           {!!student.school_phone && (
             <Chip icon="call" label="Call school" onPress={() => void Linking.openURL(`tel:${student.school_phone}`)} />
           )}
@@ -214,34 +223,36 @@ export default function TripScreen() {
         .map(({ student }) => student)
     : undefined
 
-  const notFinished = (students ?? []).filter((s) => s.status === 'waiting' || s.status === 'boarded').length
+  const onBus = (students ?? []).filter((s) => s.status === 'boarded')
+  const unmarked = (students ?? []).filter((s) => s.status === 'waiting')
+  const notFinished = onBus.length + unmarked.length
+  const [checking, setChecking] = useState(false)
   // Share of the work done: each child is two steps, or none to do if not coming.
   const coming = (students ?? []).filter((s) => s.status !== 'absent')
   const steps = coming.reduce((sum, s) => sum + (s.status === 'alighted' ? 2 : s.status === 'boarded' ? 1 : 0), 0)
   const progress = coming.length ? steps / (coming.length * 2) : 0
 
+  const finishTrip = () => {
+    setChecking(false)
+    endTrip.mutate(tripId, {
+      onSuccess: async () => {
+        await stopTracking()
+        router.back()
+      },
+      onError: () => Alert.alert('Trip not ended', 'Check your internet and try again.'),
+    })
+  }
+
   const confirmEndTrip = () => {
-    Alert.alert(
-      'End this trip?',
-      notFinished > 0
-        ? `${notFinished} ${notFinished === 1 ? 'child is' : 'children are'} not finished yet. Parents will stop seeing the bus.`
-        : 'Parents will stop seeing the bus.',
-      [
-        { text: 'Keep going', style: 'cancel' },
-        {
-          text: 'End trip',
-          style: 'destructive',
-          onPress: () =>
-            endTrip.mutate(tripId, {
-              onSuccess: async () => {
-                await stopTracking()
-                router.back()
-              },
-              onError: () => Alert.alert('Trip not ended', 'Check your internet and try again.'),
-            }),
-        },
-      ],
-    )
+    // Anyone not finished is named; otherwise one quick question will do.
+    if (notFinished > 0) {
+      setChecking(true)
+      return
+    }
+    Alert.alert('End this trip?', 'Check that nobody is left on the bus. Parents will stop seeing the bus.', [
+      { text: 'Keep going', style: 'cancel' },
+      { text: 'End trip', style: 'destructive', onPress: finishTrip },
+    ])
   }
 
   return (
@@ -314,6 +325,14 @@ export default function TripScreen() {
           )}
         </View>
       )}
+
+      <EndTripCheck
+        visible={checking && inProgress}
+        onBus={onBus}
+        unmarked={unmarked}
+        onBack={() => setChecking(false)}
+        onEnd={finishTrip}
+      />
     </View>
   )
 }

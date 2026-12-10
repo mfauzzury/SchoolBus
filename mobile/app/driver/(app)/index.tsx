@@ -113,7 +113,7 @@ export default function TodayScreen() {
 
       {isLoading ? (
         <ActivityIndicator style={styles.loading} size="large" color={colors.text} />
-      ) : isError ? (
+      ) : isError && !trips ? (
         <View style={styles.list}>
           <EmptyState icon="cloud-offline-outline" title="Could not load your trips" body="Check your internet." />
           <BigButton label="Try again" icon="refresh" onPress={() => void refetch()} />
