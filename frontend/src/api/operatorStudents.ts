@@ -14,6 +14,8 @@ export interface OperatorStudent {
   full_name: string
   date_of_birth: string
   school_name: string
+  /** The photo the parent uploaded, which the driver uses to know the child. */
+  avatar_url: string | null
   package_type: 'one_way' | 'return'
   enrollment_status: 'active' | 'suspended' | 'withdrawn'
   // The operator's custom monthly fee for this child; null means the route's price.

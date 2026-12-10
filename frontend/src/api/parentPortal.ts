@@ -1,6 +1,7 @@
 import { apiBaseUrl, apiClient } from './client'
 import type { ParentProfile } from './auth'
 import type { TransitPlanSummary } from './transitPortal'
+import { shrinkImage } from '@/lib/shrinkImage'
 
 export interface ParentRouteStop {
   id: number
@@ -164,7 +165,7 @@ export async function updateMyStudent(id: number, input: UpdateMyStudentInput): 
 
 export async function uploadMyStudentAvatar(id: number, file: File): Promise<Student> {
   const formData = new FormData()
-  formData.append('avatar', file)
+  formData.append('avatar', await shrinkImage(file))
   const { data } = await apiClient.post<Student>(`/api/parent/students/${id}/avatar`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   })

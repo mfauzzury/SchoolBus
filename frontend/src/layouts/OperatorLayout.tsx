@@ -23,7 +23,6 @@ import { useTransitRequests } from '@/hooks/useTransitRequests'
 import { useStopImpersonation } from '@/hooks/useAdmin'
 import { AnnouncementBanner } from '@/components/AnnouncementBanner'
 import { SidebarShell, type SidebarGroup } from '@/components/SidebarShell'
-import { FEATURES } from '@/lib/features'
 import { completionPercent, profileItems } from '@/lib/profileCompleteness'
 
 export function OperatorLayout() {
@@ -52,8 +51,11 @@ export function OperatorLayout() {
       title: t('nav.groupOverview'),
       items: [
         { to: '/operator/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
-        ...(FEATURES.operatorLive ? [{ to: '/operator/live', label: t('nav.live'), icon: Radio }] : []),
       ],
+    },
+    {
+      title: t('nav.live'),
+      items: [{ to: '/operator/live', label: t('nav.tracker'), icon: Radio }],
     },
     {
       title: t('nav.groupPeople'),

@@ -109,7 +109,7 @@ function App() {
             <Route path="/operator/dashboard" element={<OperatorDashboard />} />
             <Route
               path="/operator/live"
-              element={FEATURES.operatorLive ? <OperatorLive /> : <Navigate to="/operator/dashboard" replace />}
+              element={<OperatorLive />}
             />
             <Route path="/operator/students" element={<Students />} />
             <Route path="/operator/students/:id" element={<StudentDetail />} />

@@ -143,7 +143,7 @@ export default function ChildrenScreen() {
           />
         )
       }
-      refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
+      refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} />}
     />
   )
 }

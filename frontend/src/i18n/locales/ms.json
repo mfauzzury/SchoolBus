@@ -227,6 +227,7 @@
     "profile": "Profil",
     "track": "Jejak",
     "live": "Langsung",
+    "tracker": "Penjejak bas",
     "transitCenters": "Pusat transit & Tambang",
     "settingsTerms": "Terma & persetujuan"
   },
@@ -1697,6 +1698,13 @@
       "deleteConfirm": "Padam {{plate}}?"
     },
     "staff": {
+      "pin": "PIN aplikasi pemandu (4 nombor)",
+      "newPin": "PIN baharu (biarkan kosong untuk kekalkan yang lama)",
+      "pinHelp": "Pemandu log masuk ke aplikasi pemandu dengan ID Pengendali {{code}}, nombor telefon mereka dan PIN ini.",
+      "pinFourNumbers": "PIN mestilah 4 nombor.",
+      "pinSet": "PIN sudah ditetapkan",
+      "noPin": "Belum ada PIN",
+      "saveFailed": "Tidak dapat disimpan. Cuba lagi.",
       "searchPlaceholder": "Cari mengikut nama atau telefon",
       "allRoles": "Semua peranan",
       "title": "Kakitangan",
@@ -1788,6 +1796,10 @@
       "parent": "Ibu bapa",
       "package": "Pakej",
       "latestInvoice": "Bil terkini",
+      "statRiding": "Anak yang naik bas",
+      "statWithPhoto": "Ada gambar",
+      "statNoPhoto": "Belum ada gambar",
+      "photoHint": "Pemandu guna gambar untuk mengenali setiap anak. Ibu bapa tambah gambar di Anak-anak saya.",
       "noStudents": "Belum ada pelajar didaftarkan.",
       "noResults": "Tiada pelajar sepadan dengan carian anda.",
       "searchPlaceholder": "Cari mengikut pelajar, ibu bapa, atau sekolah",
@@ -2211,6 +2223,9 @@
     },
     "dashboard": {
       "welcome": "Selamat datang, {{name}}",
+      "photoTitle": "Tambah gambar anak anda",
+      "photoBody": "Pemandu bas menggunakannya untuk mengenali anak anda.",
+      "addPhoto": "Tambah gambar {{name}}",
       "myChildren": "Anak-anak saya",
       "enrollAChild": "Daftarkan anak",
       "noChildren": "Belum ada anak didaftarkan. Klik \"Daftarkan anak\" untuk bermula.",
@@ -2412,7 +2427,8 @@
       "waiting": "Menunggu untuk naik",
       "notBoarded": "Tidak naik",
       "boarded": "Naik pada {{time}}",
-      "alighted": "Diturunkan pada {{time}}"
+      "alighted": "Diturunkan pada {{time}}",
+      "absent": "Tidak ikut hari ini"
     },
     "signal": {
       "live": "Langsung · dikemas kini {{ago}}",
@@ -2433,14 +2449,18 @@
     "waitingGpsBody": "Menunggu lokasi pertama daripada bas. Biasanya ini mengambil beberapa saat.",
     "completedTitle": "Perjalanan selesai",
     "completedBody": "Perjalanan tamat pada {{time}}. Bas tidak lagi dijejaki.",
+    "droppedTitle": "Sudah diturunkan",
+    "droppedBody": "Anak anda turun dari bas pada {{time}}.",
+    "absentTitle": "Tidak ikut hari ini",
+    "absentBody": "Pemandu menandakan anak anda tidak ikut perjalanan ini. Hubungi pemandu jika ini salah.",
     "noTripsTitle": "Tiada perjalanan hari ini",
-    "noTripsBody": "Tiada anak anda dalam perjalanan bas hari ini.",
+    "noTripsBody": "Bas akan dipaparkan di sini sebaik sahaja pemandu memulakan perjalanan.",
     "dashboardCard": {
       "onTheWay": "Bas {{name}} dalam perjalanan",
       "track": "Jejak bas"
     },
     "operator": {
-      "title": "Armada langsung",
+      "title": "Penjejak bas",
       "subtitle": "Perjalanan hari ini dan kedudukan bas",
       "activeCount": "{{count}} di jalan raya",
       "filter": {
@@ -2452,6 +2472,7 @@
       "boarded": "{{boarded}}/{{total}} telah naik",
       "noSignalAlert_one": "{{count}} bas dengan isyarat lemah atau hilang",
       "noSignalAlert_other": "{{count}} bas dengan isyarat lemah atau hilang",
+      "noTripsToday": "Belum ada perjalanan hari ini. Bas akan dipaparkan di sini sebaik sahaja pemandu membuka aplikasi pemandu. Pemandu memerlukan PIN, ditetapkan di halaman Kakitangan.",
       "noTrips": "Tiada perjalanan sepadan dengan penapis ini.",
       "noLocation": "Tiada lokasi lagi",
       "notOnMap": "Tiada di peta",

@@ -337,4 +337,39 @@ class TripControllerTest extends TestCase
         $this->assertFalse($ids->contains($withdrawn->id));
         $this->assertFalse($ids->contains($suspended->id));
     }
+
+    public function test_a_forgotten_trip_stops_taking_positions_and_ends(): void
+    {
+        $this->travelTo('2026-03-02 22:00:00');
+        $tenant = $this->createTenant();
+        [$driverUser, $staff, $route] = $this->setUpDriverWithRoute($tenant);
+        $trip = Trip::create(['tenant_id' => $tenant->id, 'route_id' => $route->id, 'staff_id' => $staff->id, 'direction' => 'pickup', 'status' => 'active', 'started_at' => now()]);
+        $ping = fn () => $this->actingAs($driverUser)->postJson("/api/driver/trips/{$trip->id}/location", ['lat' => 3.1390, 'lng' => 101.6869]);
+
+        $this->travel(2)->hours();
+        $ping()->assertCreated();
+
+        $this->travel(2)->hours();
+        $ping()->assertStatus(409);
+
+        $trip->refresh();
+        $this->assertSame('completed', $trip->status);
+        $this->assertSame('2026-03-03 01:00:00', $trip->ended_at->toDateTimeString());
+    }
+
+    public function test_the_scheduler_ends_only_trips_left_running(): void
+    {
+        $tenant = $this->createTenant();
+        [, $staff, $route] = $this->setUpDriverWithRoute($tenant);
+        $make = fn (string $status, int $hoursAgo) => Trip::create(['tenant_id' => $tenant->id, 'route_id' => $route->id, 'staff_id' => $staff->id, 'direction' => 'pickup', 'status' => $status, 'started_at' => now()->subHours($hoursAgo)]);
+        $forgotten = $make('active', 5);
+        $running = $make('active', 1);
+        $finished = $make('completed', 6);
+
+        $this->artisan('trips:end-forgotten')->assertSuccessful();
+
+        $this->assertSame('completed', $forgotten->fresh()->status);
+        $this->assertSame('active', $running->fresh()->status);
+        $this->assertNull($finished->fresh()->ended_at);
+    }
 }

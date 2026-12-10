@@ -1,0 +1,18 @@
+{
+  "cli": {
+    "appVersionSource": "local"
+  },
+  "build": {
+    "driver": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "APP_VARIANT": "driver",
+        "EXPO_PUBLIC_API_URL": "https://bassekolah.my",
+        "EXPO_PUBLIC_WEB_URL": "https://bassekolah.my"
+      }
+    }
+  }
+}

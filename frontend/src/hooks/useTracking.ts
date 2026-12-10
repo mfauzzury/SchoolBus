@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { mockOperatorTrips, mockParentTrips, type ParentMockScenario } from '@/lib/mockTracking'
-import type { TrackedTrip } from '@/api/tracking'
-
-/**
- * UI MOCKUP STAGE — these return simulated data. When the backend endpoints
- * land, replace each body with a useQuery({ refetchInterval: 10_000 }) call;
- * the { data, isLoading } shape is kept so pages don't change.
- */
+import { listOperatorTrips, listParentTrips } from '@/api/tracking'
 
 const TICK_MS = 2000
 
@@ -21,19 +15,13 @@ export function useNow(intervalMs = TICK_MS): number {
   return now
 }
 
-function mockScenario(): ParentMockScenario {
-  const value = new URLSearchParams(window.location.search).get('mock')
-  return value === 'stale' || value === 'lost' || value === 'none' || value === 'done' ? value : 'live'
+/** Asked again as often as the driver app reports its position. */
+export function useParentTrips() {
+  return useQuery({ queryKey: ['parent-trips'], queryFn: listParentTrips, refetchInterval: 10_000 })
 }
 
-export function useParentTrips(): { data: TrackedTrip[] | undefined; isLoading: boolean } {
-  const now = useNow()
-  return { data: mockParentTrips(now, mockScenario()), isLoading: false }
-}
-
-export function useOperatorTrips(): { data: TrackedTrip[] | undefined; isLoading: boolean } {
-  const now = useNow()
-  return { data: mockOperatorTrips(now), isLoading: false }
+export function useOperatorTrips() {
+  return useQuery({ queryKey: ['operator-trips'], queryFn: listOperatorTrips, refetchInterval: 10_000 })
 }
 
 /** Clock times and "Xs / X min ago" labels in the active UI language. */

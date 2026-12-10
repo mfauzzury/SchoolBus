@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BusFront, CircleCheck, Clock, Phone } from 'lucide-react'
+import { BusFront, CircleCheck, Clock, Phone, UserX } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { PageHeader } from '@/components/PageHeader'
 import { buttonVariants } from '@/components/ui/button'
@@ -33,6 +33,11 @@ const signalDot: Record<SignalState, string> = {
 interface ChildTrip {
   student: TrackedStudent
   trip: TrackedTrip
+}
+
+/** False once the child is off the bus or not coming: there is nothing left to follow. */
+function stillOnWay(student: TrackedStudent) {
+  return !student.alighted_at && !student.absent
 }
 
 /** One entry per child — the trip that matters most right now (active › upcoming › finished). */
@@ -104,6 +109,7 @@ function TripPanel({ item, now, className }: { item: ChildTrip; now: number; cla
   const { time, ago } = useTimeFormat()
   const { student, trip } = item
   const signal = signalState(trip.location, now)
+  const tracking = trip.status === 'active' && stillOnWay(student)
 
   return (
     <div className={cn('flex flex-col gap-4 rounded-2xl border bg-background p-4 shadow-lg lg:shadow-none', className)}>
@@ -122,13 +128,15 @@ function TripPanel({ item, now, className }: { item: ChildTrip; now: number; cla
           <StatusLine icon={CircleCheck}>{t('tracking.child.alighted', { time: time(student.alighted_at) })}</StatusLine>
         ) : student.boarded_at ? (
           <StatusLine icon={CircleCheck}>{t('tracking.child.boarded', { time: time(student.boarded_at) })}</StatusLine>
+        ) : student.absent ? (
+          <StatusLine icon={UserX}>{t('tracking.child.absent')}</StatusLine>
         ) : (
           <StatusLine icon={Clock}>
             {t(trip.status === 'completed' ? 'tracking.child.notBoarded' : 'tracking.child.waiting')}
           </StatusLine>
         )}
 
-        {trip.status === 'active' && (
+        {tracking && (
           <div className="flex items-center gap-2 text-sm">
             <span className="flex size-4 shrink-0 items-center justify-center">
               <span className={cn('size-2 rounded-full', signalDot[signal])} />
@@ -146,7 +154,7 @@ function TripPanel({ item, now, className }: { item: ChildTrip; now: number; cla
             </span>
           </div>
         )}
-        {signal === 'lost' && trip.status === 'active' && (
+        {tracking && signal === 'lost' && (
           <p className="text-xs text-muted-foreground">{t('tracking.lostHint')}</p>
         )}
       </div>
@@ -209,16 +217,21 @@ export function ParentTrack() {
     )
   }
 
-  const { trip } = selected
+  const { trip, student } = selected
   // Location is only shown while the trip is running — once it ends the bus
   // stops being trackable by parents, even if a last position is on record.
-  const showMap = trip.status === 'active' && trip.location != null
+  // The same goes for a child already dropped off, even while a brother or sister is still aboard.
+  const showMap = trip.status === 'active' && stillOnWay(student) && trip.location != null
   const [placeholderTitle, placeholderBody] =
     trip.status === 'completed'
       ? [t('tracking.completedTitle'), t('tracking.completedBody', { time: trip.ended_at ? time(trip.ended_at) : '—' })]
       : trip.status === 'scheduled'
         ? [t('tracking.notStartedTitle'), t('tracking.notStartedBody')]
-        : [t('tracking.waitingGpsTitle'), t('tracking.waitingGpsBody')]
+        : student.alighted_at
+          ? [t('tracking.droppedTitle'), t('tracking.droppedBody', { time: time(student.alighted_at) })]
+          : student.absent
+            ? [t('tracking.absentTitle'), t('tracking.absentBody')]
+            : [t('tracking.waitingGpsTitle'), t('tracking.waitingGpsBody')]
   const markers =
     showMap && trip.location
       ? [

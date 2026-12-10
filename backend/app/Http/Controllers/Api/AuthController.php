@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\PlatformAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -18,6 +19,14 @@ class AuthController extends Controller
             'password' => 'required',
             'remember' => 'boolean',
         ]);
+
+        // Drivers sign in on the driver app (with its limit on wrong tries). Their account
+        // address is predictable and the password is the 4-digit PIN, so never here.
+        if (Str::endsWith(Str::lower($data['email']), '.drivers.bassekolah.internal')) {
+            throw ValidationException::withMessages([
+                'email' => 'Invalid credentials.',
+            ]);
+        }
 
         // A removed platform-team member (deactivated_at set) gets the same
         // generic error as a wrong password — no hint that the account exists.

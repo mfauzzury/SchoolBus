@@ -48,6 +48,19 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(30)->by('public-forms-hour:'.$request->ip()),
         ]);
 
+        // A driver signs in with a 4-digit PIN, so wrong guesses must be few. Counted per
+        // driver account rather than per network address: guessing from many addresses
+        // gains nothing, and drivers behind one network don't lock each other out.
+        RateLimiter::for('driver-login', function (Request $request) {
+            $account = 'driver-login:'.$request->string('operator_code').':'.preg_replace('/\D+/', '', (string) $request->string('phone'));
+
+            return [
+                Limit::perMinute(5)->by($account),
+                Limit::perHour(15)->by('hour:'.$account),
+                Limit::perDay(50)->by('day:'.$account),
+            ];
+        });
+
         // Email one-time codes (sign-up, forgot password). Each has its own counter so
         // one cannot use up another's allowance, and none is shared with the forms
         // above. These are per network address and deliberately roomy, because many

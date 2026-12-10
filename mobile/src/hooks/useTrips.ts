@@ -4,7 +4,8 @@ import { endTrip, getRoster, listTodayTrips, startTrip, type RosterStudent } fro
 import { getVersion, subscribe, unsentFor } from '../lib/boardingQueue'
 
 export function useTodayTrips() {
-  return useQuery({ queryKey: ['trips', 'today'], queryFn: listTodayTrips })
+  // Asked again each minute: the server ends a trip that was forgotten.
+  return useQuery({ queryKey: ['trips', 'today'], queryFn: listTodayTrips, refetchInterval: 60_000 })
 }
 
 export function useStartTrip() {
