@@ -357,6 +357,18 @@ class TripControllerTest extends TestCase
         $this->assertSame('2026-03-03 01:00:00', $trip->ended_at->toDateTimeString());
     }
 
+    public function test_only_a_trip_still_running_past_the_limit_counts_as_forgotten(): void
+    {
+        $this->freezeSecond();
+        $trip = fn (string $status, $startedAt) => new Trip(['status' => $status, 'started_at' => $startedAt]);
+        $limit = now()->subHours(Trip::MAX_HOURS);
+
+        $this->assertFalse($trip('active', $limit)->isForgotten());
+        $this->assertTrue($trip('active', $limit->copy()->subSecond())->isForgotten());
+        $this->assertFalse($trip('completed', $limit->copy()->subDay())->isForgotten());
+        $this->assertFalse($trip('active', null)->isForgotten());
+    }
+
     public function test_the_scheduler_ends_only_trips_left_running(): void
     {
         $tenant = $this->createTenant();
