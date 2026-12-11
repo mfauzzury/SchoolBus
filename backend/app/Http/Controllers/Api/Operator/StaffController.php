@@ -97,6 +97,8 @@ class StaffController extends Controller
             $staff->update(['user_id' => $user->id]);
         } else {
             $user->update(['password' => $data['pin']]);
+            // A new PIN is how an operator shuts out a lost phone: the old login stops working.
+            $staff->signOutPhones();
         }
 
         return response()->json(['message' => 'Driver login provisioned.'], $isNewLogin ? 201 : 200);

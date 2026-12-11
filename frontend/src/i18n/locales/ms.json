@@ -648,6 +648,7 @@
       "email": "Emel",
       "password": "Kata laluan",
       "invalidCredentials": "Kelayakan tidak sah.",
+      "tooManyTries": "Terlalu banyak percubaan salah. Sila tunggu {{minutes}} minit dan cuba lagi.",
       "sessionExpired": "Sesi anda telah tamat tempoh. Sila log masuk semula.",
       "rememberMe": "Ingat saya pada peranti ini",
       "forgotPassword": "Lupa kata laluan?",

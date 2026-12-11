@@ -40,6 +40,32 @@ class Staff extends Model
 
     protected $appends = ['avatar_url'];
 
+    protected static function booted(): void
+    {
+        // Someone who may no longer drive must not stay logged in on the driver app.
+        static::updated(function (Staff $staff) {
+            $noLongerActive = $staff->wasChanged('status') && $staff->status !== 'active';
+            $noLongerDriver = $staff->wasChanged('role') && $staff->role !== 'driver';
+
+            if ($noLongerActive || $noLongerDriver) {
+                $staff->signOutPhones();
+            }
+        });
+
+        static::deleting(fn (Staff $staff) => $staff->signOutPhones());
+    }
+
+    /** Logs the driver app out on every phone this person is logged in on. */
+    public function signOutPhones(): void
+    {
+        $this->user?->tokens()->delete();
+    }
+
+    public function canUseDriverApp(): bool
+    {
+        return $this->role === 'driver' && $this->status === 'active';
+    }
+
     protected function avatarUrl(): Attribute
     {
         return Attribute::get(

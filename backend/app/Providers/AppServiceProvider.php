@@ -7,10 +7,13 @@ use App\Models\User;
 use App\Notifications\PlatformNotification;
 use App\Support\Integrations;
 use App\Support\MailText;
+use App\Support\PhoneLogins;
 use App\Support\PlatformAccess;
 use App\Support\TenantContext;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -19,6 +22,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -72,6 +76,29 @@ class AppServiceProvider extends ServiceProvider
         ]);
         RateLimiter::for('email-code-check', fn (Request $request) => Limit::perMinute(60)->by('email-code-check:'.$request->ip()));
         RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(20)->by('password-reset:'.$request->ip()));
+
+        // The login page, per network address. Roomy, because a whole school office or
+        // mobile network can share one address; wrong passwords for one account are
+        // held back much sooner, per email (see LoginThrottle).
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(30)->by('login:'.$request->ip()));
+
+        // Parent sign-up. The email is already proven by a one-time code, so this only
+        // stops one address pouring in accounts. Roomier than public-forms: at a school
+        // briefing many parents sign up at once over the same wifi.
+        RateLimiter::for('registration', fn (Request $request) => [
+            Limit::perMinute(10)->by('registration:'.$request->ip()),
+            Limit::perHour(60)->by('registration-hour:'.$request->ip()),
+        ]);
+
+        // Who may tell us the real visitor's address (see config/app.php).
+        TrustProxies::at(config('app.trusted_proxies'));
+
+        // Driver and parent app logins end after a long time unused (see PhoneLogins).
+        Sanctum::authenticateAccessTokensUsing(fn ($token, bool $isValid) => $isValid && PhoneLogins::isFresh($token));
+
+        // A reset password (forgotten, or set from an emailed link) logs out every phone,
+        // so resetting it is also how someone shuts out a phone they have lost.
+        Event::listen(PasswordReset::class, fn (PasswordReset $event) => $event->user->tokens()->delete());
 
         // If the Owner has switched Brevo on in System settings, all email goes through it.
         Integrations::applyMail();

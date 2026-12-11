@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\LoginThrottle;
 use App\Support\PlatformAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,6 +20,12 @@ class AuthController extends Controller
             'password' => 'required',
             'remember' => 'boolean',
         ]);
+
+        $throttle = LoginThrottle::for($request, $data['email']);
+
+        if ($wait = $throttle->waitSeconds()) {
+            return $throttle->tooManyResponse($wait);
+        }
 
         // Drivers sign in on the driver app (with its limit on wrong tries). Their account
         // address is predictable and the password is the 4-digit PIN, so never here.
@@ -40,10 +47,14 @@ class AuthController extends Controller
         // users.remember_token column) so the session survives the browser closing,
         // not just a longer session lifetime.
         if (! Auth::attempt($credentials, $data['remember'] ?? false)) {
+            $throttle->failed();
+
             throw ValidationException::withMessages([
                 'email' => 'Invalid credentials.',
             ]);
         }
+
+        $throttle->succeeded();
 
         $request->session()->regenerate();
 

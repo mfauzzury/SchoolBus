@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class ProfileController extends Controller
 {
@@ -82,6 +83,12 @@ class ProfileController extends Controller
         }
 
         $user->update(['password' => $data['password']]);
+
+        // A changed password logs the parent app out on other phones; this one stays in.
+        $current = $user->currentAccessToken();
+        $user->tokens()
+            ->when($current instanceof PersonalAccessToken, fn ($q) => $q->whereKeyNot($current->getKey()))
+            ->delete();
 
         return response()->json(['message' => 'Password updated.']);
     }

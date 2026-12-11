@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isAxiosError } from 'axios'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -56,6 +57,13 @@ export function Login() {
   })
 
   const remember = watch('remember')
+
+  // Too many wrong passwords: the server says how long to wait (in seconds).
+  const loginResponse = isAxiosError(login.error) ? login.error.response : undefined
+  const waitMinutes =
+    loginResponse?.status === 429
+      ? Math.max(1, Math.ceil(Number(loginResponse.data?.retry_after ?? 60) / 60))
+      : null
 
   const onSubmit = (values: LoginForm) => {
     login.mutate(values, {
@@ -154,7 +162,11 @@ export function Login() {
             {t('auth.login.rememberMe')}
           </label>
           {login.isError && (
-            <p className="text-sm text-destructive">{t('auth.login.invalidCredentials')}</p>
+            <p className="text-sm text-destructive">
+              {waitMinutes
+                ? t('auth.login.tooManyTries', { minutes: waitMinutes })
+                : t('auth.login.invalidCredentials')}
+            </p>
           )}
           <Button type="submit" disabled={login.isPending}>
             {login.isPending ? t('auth.login.submitting') : t('auth.login.submit')}

@@ -649,6 +649,7 @@
       "email": "Email",
       "password": "Password",
       "invalidCredentials": "Invalid credentials.",
+      "tooManyTries": "Too many wrong tries. Please wait {{minutes}} minute(s) and try again.",
       "sessionExpired": "Your session has expired. Please log in again.",
       "rememberMe": "Remember me on this device",
       "forgotPassword": "Forgot password?",

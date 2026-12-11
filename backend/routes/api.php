@@ -3,33 +3,30 @@
 use App\Http\Controllers\Api\Admin\ActivityLogController;
 use App\Http\Controllers\Api\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Api\Admin\BillplzSettingsController;
+use App\Http\Controllers\Api\Admin\BrandController;
 use App\Http\Controllers\Api\Admin\ContactMessageController;
 use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Api\Admin\EmailTemplateController;
 use App\Http\Controllers\Api\Admin\ImpersonationController;
 use App\Http\Controllers\Api\Admin\IntegrationSettingsController;
-use App\Http\Controllers\Api\Admin\OperatorController as AdminOperatorController;
-use App\Http\Controllers\Api\Admin\BrandController;
-use App\Http\Controllers\Api\Admin\EmailTemplateController;
 use App\Http\Controllers\Api\Admin\NotificationController;
+use App\Http\Controllers\Api\Admin\OperatorController as AdminOperatorController;
 use App\Http\Controllers\Api\Admin\OperatorNoteController;
 use App\Http\Controllers\Api\Admin\ParentReportController;
 use App\Http\Controllers\Api\Admin\PaymentAttemptController;
 use App\Http\Controllers\Api\Admin\PlanController;
 use App\Http\Controllers\Api\Admin\SystemController;
 use App\Http\Controllers\Api\Admin\TeamController;
-use App\Http\Controllers\Api\Admin\TransitCenterController as AdminTransitCenterController;
 use App\Http\Controllers\Api\Admin\TransactionController as AdminTransactionController;
+use App\Http\Controllers\Api\Admin\TransitCenterController as AdminTransitCenterController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Driver\AuthController as DriverAuthController;
 use App\Http\Controllers\Api\Driver\TripController as DriverTripController;
-use App\Http\Controllers\Api\ParentPortal\AuthController as ParentAuthController;
 use App\Http\Controllers\Api\Operator\AnnouncementController as OperatorAnnouncementController;
 use App\Http\Controllers\Api\Operator\BillingConfigController;
-use App\Http\Controllers\Api\Operator\DepositSettingsController;
-use App\Http\Controllers\Api\Operator\TermsController;
-use App\Http\Controllers\Api\ParentPortal\TermsAcceptanceController;
 use App\Http\Controllers\Api\Operator\BusController;
 use App\Http\Controllers\Api\Operator\DashboardController;
+use App\Http\Controllers\Api\Operator\DepositSettingsController;
 use App\Http\Controllers\Api\Operator\DiscountConfigController;
 use App\Http\Controllers\Api\Operator\InvoiceController;
 use App\Http\Controllers\Api\Operator\InvoiceItemController;
@@ -41,10 +38,12 @@ use App\Http\Controllers\Api\Operator\RouteController;
 use App\Http\Controllers\Api\Operator\StaffController;
 use App\Http\Controllers\Api\Operator\StudentApplicationController;
 use App\Http\Controllers\Api\Operator\StudentController;
+use App\Http\Controllers\Api\Operator\TermsController;
 use App\Http\Controllers\Api\Operator\TransactionController;
 use App\Http\Controllers\Api\Operator\TransitCenterController;
 use App\Http\Controllers\Api\Operator\TransitRequestController;
 use App\Http\Controllers\Api\Operator\TripController as OperatorTripController;
+use App\Http\Controllers\Api\ParentPortal\AuthController as ParentAuthController;
 use App\Http\Controllers\Api\ParentPortal\InvoiceController as ParentInvoiceController;
 use App\Http\Controllers\Api\ParentPortal\PaymentController as ParentPaymentController;
 use App\Http\Controllers\Api\ParentPortal\ProfileController as ParentProfileController;
@@ -52,27 +51,30 @@ use App\Http\Controllers\Api\ParentPortal\QuoteController;
 use App\Http\Controllers\Api\ParentPortal\RouteController as ParentRouteController;
 use App\Http\Controllers\Api\ParentPortal\StudentApplicationController as ParentStudentApplicationController;
 use App\Http\Controllers\Api\ParentPortal\StudentController as ParentStudentController;
+use App\Http\Controllers\Api\ParentPortal\TermsAcceptanceController;
 use App\Http\Controllers\Api\ParentPortal\TripController as ParentTripController;
 use App\Http\Controllers\Api\Public\BrandController as PublicBrandController;
-use App\Http\Controllers\Api\Transit\CenterController as TransitCenterSelfController;
-use App\Http\Controllers\Api\Transit\RequestController as TransitPortalRequestController;
-use App\Http\Controllers\Api\Transit\StudentController as TransitPortalStudentController;
 use App\Http\Controllers\Api\Public\ContactController;
 use App\Http\Controllers\Api\Public\EmailCodeController;
 use App\Http\Controllers\Api\Public\OperatorRegistrationController;
 use App\Http\Controllers\Api\Public\PasswordResetController;
 use App\Http\Controllers\Api\Public\RegistrationController;
+use App\Http\Controllers\Api\Transit\CenterController as TransitCenterSelfController;
+use App\Http\Controllers\Api\Transit\RequestController as TransitPortalRequestController;
+use App\Http\Controllers\Api\Transit\StudentController as TransitPortalStudentController;
 use App\Http\Controllers\Api\Webhooks\BillplzController as BillplzWebhookController;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/login', [AuthController::class, 'login']);
+// Wrong passwords are counted per email inside login (see LoginThrottle); this caps one
+// network address trying many different emails.
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 // "Forgot password": email -> one-time code -> new password.
 Route::post('/forgot-password', [EmailCodeController::class, 'sendForPasswordReset'])->middleware('throttle:email-code-send');
 Route::post('/forgot-password/verify', [EmailCodeController::class, 'verifyForPasswordReset'])->middleware('throttle:email-code-check');
 Route::post('/forgot-password/reset', [PasswordResetController::class, 'resetWithCode'])->middleware('throttle:password-reset');
 // Invitation links (new team member, new operator owner) still arrive as a token.
-Route::post('/reset-password', [PasswordResetController::class, 'reset']);
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:password-reset');
 
 // Public and each one emails the platform Owners, so it must not be scriptable.
 Route::post('/register-operator', [OperatorRegistrationController::class, 'store'])->middleware('throttle:public-forms');
@@ -83,7 +85,7 @@ Route::post('/contact', [ContactController::class, 'store'])->middleware('thrott
 Route::get('/brand', [PublicBrandController::class, 'show']);
 
 Route::get('/register/{operatorCode}', [RegistrationController::class, 'show']);
-Route::post('/register/{operatorCode}', [RegistrationController::class, 'store']);
+Route::post('/register/{operatorCode}', [RegistrationController::class, 'store'])->middleware('throttle:registration');
 
 // Sign-up and "forgot password" start by proving the email with a one-time code.
 // Each kind of call has its own per-network limit (see AppServiceProvider); the limits

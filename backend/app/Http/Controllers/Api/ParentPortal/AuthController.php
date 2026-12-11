@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\ParentPortal;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\LoginThrottle;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -24,9 +25,18 @@ class AuthController extends Controller
             'device_name' => 'nullable|string|max:255',
         ]);
 
+        // Same wrong-password counter as the web login, so switching between them gains nothing.
+        $throttle = LoginThrottle::for($request, $data['email']);
+
+        if ($wait = $throttle->waitSeconds()) {
+            return $throttle->tooManyResponse($wait);
+        }
+
         $user = User::where('email', $data['email'])->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password) || ! $user->hasRole('parent')) {
+            $throttle->failed();
+
             throw ValidationException::withMessages([
                 'email' => 'Invalid credentials.',
             ]);
@@ -37,6 +47,8 @@ class AuthController extends Controller
                 'email' => 'This service is not available right now.',
             ]);
         }
+
+        $throttle->succeeded();
 
         $token = $user->createToken($data['device_name'] ?? 'parent-app')->plainTextToken;
 

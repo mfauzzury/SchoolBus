@@ -83,6 +83,15 @@ return [
     'billing_timezone' => env('BILLING_TIMEZONE', 'Asia/Kuala_Lumpur'),
 
     /*
+    | In production nginx passes requests on to Laravel. Without trusting it, every
+    | visitor looks like nginx itself (127.0.0.1): per-visitor limits would count
+    | everyone together, and HTTPS would look like plain HTTP. Only the addresses
+    | listed here may say who the real visitor is. Comma-separated; set it if the
+    | proxy is on another machine.
+    */
+    'trusted_proxies' => array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', '127.0.0.1,::1'))))),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------

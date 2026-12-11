@@ -52,7 +52,8 @@ class AuthController extends Controller
             ->get()
             ->first(fn (Staff $candidate) => $normalize($candidate->phone) === $submittedPhone);
 
-        if (! $staff || ! $staff->user || ! Hash::check($data['pin'], $staff->user->password)) {
+        // An inactive driver, or one moved to conductor, gets the same answer as a wrong PIN.
+        if (! $staff || ! $staff->user || ! $staff->canUseDriverApp() || ! Hash::check($data['pin'], $staff->user->password)) {
             $invalid();
         }
 
