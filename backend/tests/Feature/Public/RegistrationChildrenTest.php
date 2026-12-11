@@ -354,7 +354,7 @@ class RegistrationChildrenTest extends TestCase
         $application = StudentApplication::firstOrFail();
         $route = Route::factory()->create(['tenant_id' => $tenant->id, 'base_monthly_fee' => 150]);
 
-        $this->actingAs($this->createOperatorAdmin($tenant))
+        $this->inNewBrowser()->actingAs($this->createOperatorAdmin($tenant))
             ->postJson("/api/operator/student-applications/{$application->id}/approve", ['route_id' => $route->id, 'school_name' => 'SK Demo'])
             ->assertOk();
 

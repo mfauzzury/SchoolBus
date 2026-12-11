@@ -263,7 +263,7 @@ class TermsTest extends TestCase
             ->assertCreated();
         $this->assertSame(0, TermAcceptance::withoutGlobalScopes()->count());
 
-        $this->actingAs($this->createOperatorAdmin($mine))->getJson('/api/operator/terms')
+        $this->inNewBrowser()->actingAs($this->createOperatorAdmin($mine))->getJson('/api/operator/terms')
             ->assertOk()->assertJsonPath('terms', null);
     }
 
@@ -306,7 +306,7 @@ class TermsTest extends TestCase
 
         $admin = $this->createOperatorAdmin($tenant);
 
-        $this->actingAs($admin)->getJson("/api/operator/student-applications/{$application->id}")
+        $this->inNewBrowser()->actingAs($admin)->getJson("/api/operator/student-applications/{$application->id}")
             ->assertOk()
             ->assertJsonPath('terms_acceptance.version', 1)
             ->assertJsonPath('terms_acceptance.title', 'Parent Service Agreement')
@@ -320,7 +320,7 @@ class TermsTest extends TestCase
         $this->register('10000')->assertCreated();
         $application = StudentApplication::withoutGlobalScopes()->first();
 
-        $this->actingAs($this->createOperatorAdmin($tenant))
+        $this->inNewBrowser()->actingAs($this->createOperatorAdmin($tenant))
             ->getJson("/api/operator/student-applications/{$application->id}")
             ->assertOk()->assertJsonPath('terms_acceptance', null);
     }

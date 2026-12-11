@@ -302,6 +302,28 @@ class OperatorManagementTest extends TestCase
             ->where('user_id', $support->id)->where('tenant_id', $tenant->id)->exists());
     }
 
+    public function test_logging_in_as_an_operator_and_back_survives_the_session_password_check(): void
+    {
+        // Different passwords on purpose: the session remembers whose password it was
+        // started with, and the switch must re-stamp it rather than log everyone out.
+        $support = $this->createPlatformUser('support', ['email' => 'sam@platform.test', 'password' => 'support-pass-1']);
+        $tenant = $this->createTenant();
+        $owner = $this->createOperatorAdmin($tenant, ['password' => 'owner-pass-1']);
+
+        // Each step is its own request, with the user read back from the session as in a browser.
+        $step = function () {
+            $this->app['auth']->forgetGuards();
+
+            return $this->fromFrontend();
+        };
+
+        $step()->postJson('/api/login', ['email' => 'sam@platform.test', 'password' => 'support-pass-1'])->assertOk();
+        $step()->postJson("/api/admin/operators/{$tenant->id}/impersonate")->assertOk();
+        $step()->getJson('/api/me')->assertOk()->assertJsonPath('user.id', $owner->id);
+        $step()->postJson('/api/impersonation/stop')->assertOk();
+        $step()->getJson('/api/me')->assertOk()->assertJsonPath('user.id', $support->id);
+    }
+
     public function test_finance_cannot_log_in_as_an_operator(): void
     {
         $finance = $this->createPlatformUser('finance');

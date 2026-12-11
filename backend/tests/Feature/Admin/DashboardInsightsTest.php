@@ -133,7 +133,7 @@ class DashboardInsightsTest extends TestCase
 
         $user = User::firstWhere('email', 'fresh@buses.test');
         $this->assertNotNull($user->last_login_at);
-        $this->assertSame(0, $this->actingAs($owner)->getJson('/api/admin/dashboard/attention')->json('inactive.count'));
+        $this->assertSame(0, $this->inNewBrowser()->actingAs($owner)->getJson('/api/admin/dashboard/attention')->json('inactive.count'));
     }
 
     public function test_stuck_online_payments_are_pending_attempts_older_than_an_hour(): void
